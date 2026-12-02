@@ -2,6 +2,7 @@
 name = "makeutil"
 version = "0.1.2"
 edition = "2024"
+publish = false
 description = "Tools for managing Makefiles"
 license = "ISC"
 repository = "https://github.com/leynos/makeutil"
