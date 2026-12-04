@@ -127,23 +127,23 @@ below records where those links land. Anchors are preserved verbatim, so an
 anchor written in an imported file can be appended to the local destination in
 this table.
 
-| Link target as written                                       | Local destination or resolution                                                                     |
-| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| `users-guide.md`                                             | `docs/users-guide.md` navigation note directs readers to `docs/ortho-config-users-guide.md`         |
-| `v0-9-0-migration-guide.md`                                  | `docs/v0-9-0-migration-guide.md`                                                                    |
-| `v0-10-0-migration-guide.md`                                 | `docs/v0-10-0-migration-guide.md`                                                                   |
-| `v0-11-0-migration-guide.md`                                 | `docs/v0-11-0-migration-guide.md`                                                                   |
-| `v0-12-0-migration-guide.md`                                 | `docs/v0-12-0-migration-guide.md`                                                                   |
-| `../CHANGELOG.md`                                            | [Upstream CHANGELOG.md][upstream-changelog]                                                         |
-| `../README.md`                                               | [Upstream README.md][upstream-readme]                                                               |
-| `../examples/hello_world/`                                   | [Upstream hello_world example][upstream-hello]                                                      |
-| `../ortho_l10n/README.md`                                    | [Upstream ortho_l10n README][upstream-l10n]                                                         |
-| `adrs/...`                                                   | [Upstream ADR directory][upstream-adrs]                                                             |
-| `cargo-orthohelp-api-guide.md`                               | Local `docs/cargo-orthohelp-api-guide.md` route to [the upstream API guide][upstream-api]           |
-| `cargo-orthohelp-design.md`                                  | Local `docs/cargo-orthohelp-design.md` route to [the upstream design][upstream-design]              |
-| `developers-guide.md#development-build-standard`             | Local route section in `docs/developers-guide.md` to [the upstream section][upstream-build-anchor]  |
-| `developers-guide.md#the-manual-requirement-schema-contract` | Local route section in `docs/developers-guide.md` to [the upstream section][upstream-schema-anchor] |
-| `developers-guide.md`                                        | Local route sections in `docs/developers-guide.md`, which link to the pinned upstream guide         |
+| Link target as written                                               | Local destination or resolution                                                                                                                     |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `users-guide.md`                                                     | `docs/users-guide.md` navigation note directs readers to `docs/ortho-config-users-guide.md`                                                         |
+| `v0-9-0-migration-guide.md`                                          | `docs/v0-9-0-migration-guide.md`                                                                                                                    |
+| `v0-10-0-migration-guide.md`                                         | `docs/v0-10-0-migration-guide.md`                                                                                                                   |
+| `v0-11-0-migration-guide.md`                                         | `docs/v0-11-0-migration-guide.md`                                                                                                                   |
+| `v0-12-0-migration-guide.md`                                         | `docs/v0-12-0-migration-guide.md`                                                                                                                   |
+| `../CHANGELOG.md`                                                    | [Upstream CHANGELOG.md][upstream-changelog]                                                                                                         |
+| `../README.md`                                                       | [Upstream README.md][upstream-readme]                                                                                                               |
+| `../examples/hello_world/`                                           | [Upstream hello_world example][upstream-hello]                                                                                                      |
+| `../ortho_l10n/README.md`                                            | [Upstream ortho_l10n README][upstream-l10n]                                                                                                         |
+| `adrs/...`                                                           | [Upstream ADR directory][upstream-adrs]                                                                                                             |
+| `cargo-orthohelp-api-guide.md` (including `#structured-output-rule`) | Local `docs/cargo-orthohelp-api-guide.md` route to [the upstream API guide][upstream-api] and [its structured-output rule][upstream-api-structured] |
+| `cargo-orthohelp-design.md`                                          | Local `docs/cargo-orthohelp-design.md` route to [the upstream design][upstream-design]                                                              |
+| `developers-guide.md#development-build-standard`                     | Local route section in `docs/developers-guide.md` to [the upstream section][upstream-build-anchor]                                                  |
+| `developers-guide.md#the-manual-requirement-schema-contract`         | Local route section in `docs/developers-guide.md` to [the upstream section][upstream-schema-anchor]                                                 |
+| `developers-guide.md`                                                | Local route sections in `docs/developers-guide.md`, which link to the pinned upstream guide                                                         |
 
 _Table 2: Relative-link resolution for imported documents._
 
@@ -162,4 +162,5 @@ record.
 [upstream-build-anchor]: https://github.com/leynos/ortho-config/blob/00d273c3bf3fa0b8009195c67be354df907c4a41/docs/developers-guide.md#development-build-standard
 [upstream-schema-anchor]: https://github.com/leynos/ortho-config/blob/00d273c3bf3fa0b8009195c67be354df907c4a41/docs/developers-guide.md#the-manual-requirement-schema-contract
 [upstream-api]: https://github.com/leynos/ortho-config/blob/00d273c3bf3fa0b8009195c67be354df907c4a41/docs/cargo-orthohelp-api-guide.md
+[upstream-api-structured]: https://github.com/leynos/ortho-config/blob/00d273c3bf3fa0b8009195c67be354df907c4a41/docs/cargo-orthohelp-api-guide.md#structured-output-rule
 [upstream-design]: https://github.com/leynos/ortho-config/blob/00d273c3bf3fa0b8009195c67be354df907c4a41/docs/cargo-orthohelp-design.md
