@@ -77,6 +77,38 @@ editing an imported file.
   does not import, including ADR-0029 on Windows path shapes. Read those links
   as references to the upstream repository at the tagged commit; Table 2
   records the resolution.
+- The imported user's guide example for application-boundary errors prints the
+  failure but returns `()`, so the process exits successfully after rejecting a
+  value. An application should return a non-zero status while preserving the
+  success path:
+
+  ```rust
+  use std::process::ExitCode;
+
+  use ortho_config::{OrthoConfig, OrthoError};
+  use serde::Deserialize;
+
+  #[derive(Debug, Deserialize, OrthoConfig)]
+  struct Config {
+      port: u16,
+  }
+
+  fn main() -> ExitCode {
+      match Config::load_from_iter(["acme", "--port", "not-a-number"]) {
+          Ok(config) => {
+              println!("port={}", config.port);
+              ExitCode::SUCCESS
+          }
+          Err(error) => {
+              match error.as_ref() {
+                  OrthoError::CliParsing(clap_error) => eprintln!("{clap_error}"),
+                  other => eprintln!("configuration error: {other}"),
+              }
+              ExitCode::FAILURE
+          }
+      }
+  }
+  ```
 
 ## Relative-link mappings
 

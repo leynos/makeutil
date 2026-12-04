@@ -408,9 +408,11 @@ files into `docs/` as `docs/ortho-config-users-guide.md` and
 `docs/ortho-config-provenance.md` and
 `docs/ortho-config-migration-applicability.md`, and update `docs/contents.md`,
 `docs/repository-layout.md`, and the `provenance` target's verbatim-upstream
-exemptions in `Makefile`. List the six imported files explicitly; do not exempt
-repository-owned provenance or applicability documents. Re-run formatting,
-Markdown lint, spelling, and provenance, and re-verify every imported digest.
+exemptions in `Makefile`. List the six imported files explicitly. Keep the
+applicability document subject to both scans. Exempt the provenance record from
+the owner-link scan only, because it must carry commit-pinned upstream URLs; it
+remains subject to the prose scan. Re-run formatting, Markdown lint, spelling,
+and provenance, and re-verify every imported digest.
 
 `EP-M2` Dependency update. Change the `ortho_config` requirement in
 `Cargo.toml` to version `0.12.0` with `default-features = false` and
