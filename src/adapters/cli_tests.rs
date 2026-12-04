@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 use super::{Cli, ParseArgs};
 
 /// Parse `arguments` through the production command tree and return the
-/// object OrthoConfig treats as explicitly supplied.
+/// object `OrthoConfig` treats as explicitly supplied.
 fn extract_explicit(arguments: &[&str]) -> Value {
     let matches = Cli::command()
         .try_get_matches_from(arguments)

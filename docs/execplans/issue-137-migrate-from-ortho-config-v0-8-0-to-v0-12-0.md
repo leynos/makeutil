@@ -210,6 +210,11 @@ updates.
   v0.8.0 `src/file/yaml.rs` and serde-saphyr `options.rs`. Impact: the
   correction records that the v0.9.0 guide overstates the YAML change; the
   historical guide matches its implementation.
+- Observation: the first final lint run failed `clippy::doc_markdown`
+  because a new test doc comment named `OrthoConfig` without backticks.
+  Evidence: `/tmp/final-lint-issue-137.out`. Impact: the comment now uses
+  backticks; the gate reruns on the corrected tree. This is the strict lint
+  policy working as intended, not a migration defect.
 - Observation: the shared compile queue makes a cold gate take 14 to 16
   minutes; a build that reports waiting for a compile slot is queued, not
   failed. Evidence: `build-limits-status` and the baseline logs. Impact: allow
