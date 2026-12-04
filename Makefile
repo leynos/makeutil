@@ -146,8 +146,10 @@ spelling: ## Enforce en-GB-oxendict spelling in Markdown prose
 
 # Imported upstream guides are copied byte for byte, so their prose and links
 # describe the upstream repository and cannot be rewritten to satisfy either
-# check. Keep the exemption to those files only; repository-owned provenance
-# and applicability documents remain subject to both checks.
+# check. Keep the prose exemption to those files only. The provenance record is
+# exempt from the owner-link check alone because it must carry commit-pinned
+# upstream links for the imported material; it remains subject to the prose
+# check.
 provenance: ## Reject non-reproducible operational provenance
 	@status=0; \
 	git grep -n -i -E \
@@ -170,6 +172,7 @@ provenance: ## Reject non-reproducible operational provenance
 		':(exclude)docs/v0-10-0-migration-guide.md' \
 		':(exclude)docs/v0-11-0-migration-guide.md' \
 		':(exclude)docs/v0-12-0-migration-guide.md' \
+		':(exclude)docs/ortho-config-provenance.md' \
 		':(exclude)docs/rstest-bdd-users-guide.md' \
 		':(exclude).github/cv005.toml' \
 		':(exclude)tests/workflow_contracts/cv005_wiring_test.py' || status=$$?; \

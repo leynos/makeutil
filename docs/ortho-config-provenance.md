@@ -92,17 +92,25 @@ this table.
 | `v0-10-0-migration-guide.md` | `docs/v0-10-0-migration-guide.md`                                                           |
 | `v0-11-0-migration-guide.md` | `docs/v0-11-0-migration-guide.md`                                                           |
 | `v0-12-0-migration-guide.md` | `docs/v0-12-0-migration-guide.md`                                                           |
-| `../CHANGELOG.md`            | Upstream `CHANGELOG.md` at the tagged commit                                                |
-| `../README.md`               | Upstream `README.md` at the tagged commit                                                   |
-| `../examples/hello_world/`   | Upstream `examples/hello_world/` at the tagged commit                                       |
-| `../ortho_l10n/README.md`    | Upstream `ortho_l10n/README.md` at the tagged commit                                        |
-| `adrs/...`                   | Upstream `docs/adrs/` at the tagged commit                                                  |
-| `cargo-orthohelp-*.md`       | Upstream `docs/` at the tagged commit                                                       |
-| `developers-guide.md`        | Upstream `docs/developers-guide.md`, not this                                               |
-|                              | repository's developer guide                                                                |
+| `../CHANGELOG.md`            | [Upstream CHANGELOG.md][upstream-changelog]                                                 |
+| `../README.md`               | [Upstream README.md][upstream-readme]                                                       |
+| `../examples/hello_world/`   | [Upstream hello_world example][upstream-hello]                                              |
+| `../ortho_l10n/README.md`    | [Upstream ortho_l10n README][upstream-l10n]                                                 |
+| `adrs/...`                   | [Upstream ADR directory][upstream-adrs]                                                     |
+| `cargo-orthohelp-*.md`       | [Upstream docs directory][upstream-docs]                                                    |
+| `developers-guide.md`        | [Upstream developer's guide][upstream-developers], not this repository's guide              |
 
 _Table 2: Relative-link resolution for imported documents._
 
 Links that already use an absolute URL are unchanged and resolve directly.
 makeutil's own `docs/users-guide.md` and `docs/developers-guide.md` are
-distinct documents; never redirect an imported relative link to them.
+distinct documents; never redirect an imported relative link to them. The
+navigation note in makeutil's user guide links back to this record.
+
+[upstream-changelog]: https://github.com/leynos/ortho-config/blob/00d273c3bf3fa0b8009195c67be354df907c4a41/CHANGELOG.md
+[upstream-readme]: https://github.com/leynos/ortho-config/blob/00d273c3bf3fa0b8009195c67be354df907c4a41/README.md
+[upstream-hello]: https://github.com/leynos/ortho-config/tree/00d273c3bf3fa0b8009195c67be354df907c4a41/examples/hello_world
+[upstream-l10n]: https://github.com/leynos/ortho-config/blob/00d273c3bf3fa0b8009195c67be354df907c4a41/ortho_l10n/README.md
+[upstream-adrs]: https://github.com/leynos/ortho-config/tree/00d273c3bf3fa0b8009195c67be354df907c4a41/docs/adrs
+[upstream-docs]: https://github.com/leynos/ortho-config/tree/00d273c3bf3fa0b8009195c67be354df907c4a41/docs
+[upstream-developers]: https://github.com/leynos/ortho-config/blob/00d273c3bf3fa0b8009195c67be354df907c4a41/docs/developers-guide.md
