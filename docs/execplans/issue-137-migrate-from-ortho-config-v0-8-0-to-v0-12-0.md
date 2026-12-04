@@ -139,9 +139,9 @@ updates.
 
 - [x] (2026-12-04) Reconnaissance of the repository, issue, upstream sources,
   and migration guides; all five upstream digests verified.
-- [x] (2026-12-04) Baseline compiler recorded and the check-format, lint,
-  typecheck, and audit gates passed. The full test and documentation gates are
-  still running while the documentation import begins.
+- [x] (2026-12-04) Baseline compiler recorded and all eight gates passed:
+  455 tests across 19 binaries with no skips, 3 doctests passed and 1 ignored,
+  and the documentation, workflow, and Makefile checks clean.
 - [x] `EP-M1` (2026-12-04) Imported the v0.12.0 documentation byte for byte
   with provenance, link mappings, and the applicability record; updated the
   documentation index, layout, and provenance exemptions. CodeRabbit review
@@ -154,8 +154,10 @@ updates.
 - [x] (2026-12-04) CodeRabbit exhausted its included review quota during the
   documentation rounds. A randomized 54-minute `vsleep` completed, and the
   usage report shows 9 of 10 reviews remaining for the next milestone.
-- [ ] `EP-M3` Add regression coverage for the explicit-only CLI extraction and
-  the unchanged environment/configuration isolation; run focused tests.
+- [x] (2026-12-04) `EP-M3` added three extractor unit tests and two process
+  tests. The focused unit run passed 3/3, the process run passed 2/2, and a
+  deliberate expectation mutation failed for the intended reason. The full
+  suite is running.
 - [x] (2026-12-04) `EP-M4` recorded the migration-guide applicability and
   updated the developer guide with the pinned requirement and extraction rule.
 - [ ] `EP-M5` Run the complete commit gates, request CodeRabbit review, clear
