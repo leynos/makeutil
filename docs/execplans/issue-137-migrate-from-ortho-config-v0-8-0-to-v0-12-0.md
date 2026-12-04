@@ -142,14 +142,22 @@ updates.
 - [x] (2026-12-04) Baseline compiler recorded and the check-format, lint,
   typecheck, and audit gates passed. The full test and documentation gates are
   still running while the documentation import begins.
-- [ ] `EP-M1` Import the v0.12.0 documentation byte for byte with provenance and
-  link mappings; update the documentation index and layout.
-- [ ] `EP-M2` Bump `ortho_config` to 0.12.0, regenerate the lockfile with
-  targeted updates, and verify the resolved graph and feature sets.
+- [x] `EP-M1` (2026-12-04) Imported the v0.12.0 documentation byte for byte
+  with provenance, link mappings, and the applicability record; updated the
+  documentation index, layout, and provenance exemptions. CodeRabbit review
+  rounds cleared the documentation findings before the review quota was
+  exhausted.
+- [x] (2026-12-04) `EP-M2` bumped `ortho_config` to 0.12.0 and regenerated the
+  lockfile with a targeted update; inverse trees and feature sets are verified.
+  The locked graph typechecks and lints on the pinned compiler; the test gate
+  is running.
+- [x] (2026-12-04) CodeRabbit exhausted its included review quota during the
+  documentation rounds. A randomized 54-minute `vsleep` completed, and the
+  usage report shows 9 of 10 reviews remaining for the next milestone.
 - [ ] `EP-M3` Add regression coverage for the explicit-only CLI extraction and
   the unchanged environment/configuration isolation; run focused tests.
-- [ ] `EP-M4` Record migration-guide applicability and update the live
-  developer guidance.
+- [x] (2026-12-04) `EP-M4` recorded the migration-guide applicability and
+  updated the developer guide with the pinned requirement and extraction rule.
 - [ ] `EP-M5` Run the complete commit gates, request CodeRabbit review, clear
   findings, push, open the draft PR, and babysit it to equilibrium and merge.
 
@@ -184,6 +192,19 @@ updates.
   ships with the import, corrections are recorded outside the byte-for-byte
   files, and makeutil's user guide carries a short navigation note. No imported
   byte changed.
+- Observation: later review rounds flagged the prefixed migration-guide names
+  as broken cross-links, a missing applicability target, historical-guide
+  examples that do not compile, and an invalid multiline TOML example. Evidence:
+  `/tmp/coderabbit-m1-r*.out`. Impact: the guides now use local conventional
+  names, the applicability record ships with the import, and every
+  upstream-content correction is recorded in the provenance document rather
+  than editing an imported byte.
+- Observation: the reviewer described the historical v0.8.0 YAML section as
+  wrong, but the published v0.8.0 source sets `strict_booleans: true` and the
+  pinned serde-saphyr 0.0.6 defaults duplicate keys to an error. Evidence: the
+  v0.8.0 `src/file/yaml.rs` and serde-saphyr `options.rs`. Impact: the
+  correction records that the v0.9.0 guide overstates the YAML change; the
+  historical guide matches its implementation.
 - Observation: the shared compile queue makes a cold gate take 14 to 16
   minutes; a build that reports waiting for a compile slot is queued, not
   failed. Evidence: `build-limits-status` and the baseline logs. Impact: allow
@@ -191,12 +212,15 @@ updates.
 
 ## Decision log
 
-- D1. Decision: import the upstream documents with the `ortho-config-` prefix
-  and keep them byte for byte. Rationale: the prefix follows the established
-  local convention and avoids collisions with makeutil's own `users-guide.md`
-  and `v0-1-*` migration guides. Rewriting relative links would break the
-  byte-for-byte provenance requirement, so a separate mapping table records
-  their resolution instead. Date/Author: 2026-12-04, implementation agent.
+- D1. Decision: import the user's guide as
+  `docs/ortho-config-users-guide.md` and the four migration guides under the
+  repository's established `docs/vX-Y-Z-migration-guide.md` names, keeping all
+  files byte for byte. Rationale: the prefix avoids a collision with makeutil's
+  own user guide, while the conventional migration-guide names let the imported
+  cross-links resolve without editing upstream bytes. The user-guide collision
+  is handled by a short navigation note at the top of makeutil's guide. A
+  separate mapping table records every remaining upstream-relative resolution.
+  Date/Author: 2026-12-04, implementation agent.
 - D2. Decision: retain the earlier imported guide as
   `docs/ortho-config-v0-8-0-users-guide.md`. Rationale: the issue requires
   historical guides to be retained, and the file records the exact API surface
@@ -525,6 +549,33 @@ _Table 1: Baseline gate evidence._
 
 The audit warnings are advisory (unsound or yanked notices for transitive
 crates); the audit exits zero in the repository's configured mode.
+
+### Migrated dependency graph
+
+`cargo tree -i` after the targeted update:
+
+- `ortho_config@0.12.0` is required only by `makeutil`.
+- `ortho_config_macros@0.12.0` is required only by `ortho_config`.
+- `ortho_l10n@0.12.0` is required by `ortho_config` and by
+  `ortho_config_macros`.
+- `toml@1.1.2` belongs to the `ortho_config` `toml` feature; `toml@0.9.12`
+  remains makeutil's manifest-parsing development dependency; `toml@0.8.23`
+  belongs to `figment`; and `toml@0.5.11` belongs to `find-crate` through
+  `i18n-embed` under the `rstest-bdd` development dependencies.
+- `dirs@7.0.0` enters through `ortho_config`, and `cap-std` resolves to the
+  single `4.0.3` copy after the removal of the 3.4.5 graph.
+
+Feature graph:
+
+```plaintext
+default:    makeutil/default -> makeutil/serde_json -> ortho_config/serde_json
+            makeutil (toml feature) -> ortho_config/toml
+no-default: makeutil (toml feature) -> ortho_config/toml
+```
+
+The locked graph typechecks on the pinned compiler with
+`cargo check --all-targets --all-features`; the migrated run finished in 15 min
+17 s after the queue admitted it.
 
 ## Interfaces and dependencies
 
