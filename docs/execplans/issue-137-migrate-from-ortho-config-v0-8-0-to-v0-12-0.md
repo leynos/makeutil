@@ -158,10 +158,10 @@ updates.
 - [x] (2026-12-04) CodeRabbit exhausted its included review quota during the
   documentation rounds. A randomized 54-minute `vsleep` completed, and the
   usage report shows 9 of 10 reviews remaining for the next milestone.
-- [x] (2026-12-04) `EP-M3` added three extractor unit tests and two process
-  tests. The focused unit run passed 3/3, the process run passed 2/2, and a
+- [x] (2026-12-04) `EP-M3` added three extractor unit tests and three process
+  tests. The focused unit run passed 3/3, the process run passed 3/3, and a
   deliberate expectation mutation failed for the intended reason. The full
-  suite passed 460/460 with no skips, and the doctest step passed 3 with 1
+  suite passed 461/461 with no skips, and the doctest step passed 3 with 1
   ignored.
 - [x] (2026-12-04) `EP-M4` recorded the migration-guide applicability and
   updated the developer guide with the pinned requirement and extraction rule.
@@ -267,15 +267,15 @@ updates.
   `tests/ci_step_env_contract.rs` (490 lines) as out of scope for this focused
   migration. Rationale: both files are unchanged from the base, and splitting
   them is unrelated refactoring that would enlarge this review diff; no code
-  file changed by the migration exceeds the limit. Date/Author: 2026-12-04,
-  implementation agent.
+  file changed by the migration exceeds the limit. Tracked as issue #146.
+  Date/Author: 2026-12-04, implementation agent.
 
 ## Outcomes & retrospective
 
 The migration required one production manifest change and no application source
 change: the generated extraction body that the CLI relies on is identical
 between 0.8.0 and 0.12.0. The observable CLI and JSON contracts are unchanged,
-and the locked graph passes 460 tests with no skips plus the doctest suite.
+and the locked graph passes 461 tests with no skips plus the doctest suite.
 
 Lessons: a byte-for-byte documentation import needs an explicit link-routing
 plan when local filenames collide, and upstream guides can contain defects that
@@ -311,10 +311,10 @@ without file or environment layers.
 The relevant tests are:
 
 - `tests/cli_e2e.rs`: black-box process tests, including help/version streams,
-  exit codes, stdin handling, and hostile-source inertness.
-- `tests/cli_ambient_sources.rs`: process tests for environment and
-  configuration isolation, including
+  exit codes, stdin handling, hostile-source inertness, and
   `environment_and_config_cannot_supply_parse_arguments`.
+- `tests/cli_ambient_sources.rs`: process tests for explicit-wins,
+  stdin-filename isolation, and configuration isolation.
 - `tests/parse_bdd.rs` and `tests/features/parse.feature`: behavioural parse
   scenarios.
 - `tests/report_schema.rs` and `tests/snapshots/`: JSON schema and snapshot
@@ -432,16 +432,18 @@ invocation, input, or output failure.
   `MAKEUTIL_PARSE_STDIN_FILENAME`, and `MAKEUTIL_PARSE_CONFIG_PATH`; a valid
   configuration file; explicit argv variants. Artefacts: `tests/cli_e2e.rs` for
   the all-ambient failure case, and `tests/cli_ambient_sources.rs` for the
-  stdin-only failure and explicit-wins cases. Evidence: the baseline 455-test
-  suite passed on 0.8.0, and the new cases pass on 0.12.0. Exception: the new
-  characterization tests were authored after the dependency bump, so they were
-  not run against the 0.8.0 graph; their subject is the production extractor
-  path, whose generated body is identical between the releases. Non-vacuity:
-  `environment_and_config_cannot_supply_parse_arguments` sets all three ambient
-  variables and a configuration file with no path and asserts exit 2;
-  `stdin_filename_cannot_come_from_environment` sets the stdin variable and
-  asserts exit 2; the positive case sets the same sources with explicit argv
-  and asserts the explicit path is reported.
+  stdin-only, configuration-only, and explicit-wins cases. Evidence: the
+  baseline 455-test suite passed on 0.8.0, and the new cases pass on 0.12.0.
+  Exception: the new characterization tests were authored after the dependency
+  bump, so they were not run against the 0.8.0 graph; their subject is the
+  production extractor path, whose generated body is identical between the
+  releases. Non-vacuity: `environment_and_config_cannot_supply_parse_arguments`
+  sets all three ambient variables and a configuration file with no path and
+  asserts exit 2; `stdin_filename_cannot_come_from_environment` sets the stdin
+  variable and asserts exit 2; `stdin_filename_cannot_come_from_configuration`
+  supplies the name in a configuration file and asserts exit 2; the positive
+  case sets the same sources with explicit argv and asserts the explicit path
+  is reported.
 - Obligation: `INV-absent-option` and `L-extractor`.
   Method: named unit test driving `Cli::command()` and
   `ParseArgs::extract_user_provided` with three argv shapes. Rationale: this
@@ -642,26 +644,26 @@ The locked graph typechecks on the pinned compiler with
 
 Migrated gate evidence:
 
-| Gate                                | Result                                                               | Log                                    |
-| ----------------------------------- | -------------------------------------------------------------------- | -------------------------------------- |
-| `make typecheck`                    | pass, 15 min 17 s                                                    | `/tmp/m2-typecheck-issue-137.out`      |
-| `make lint`                         | pass, 5 min 24 s after admission                                     | `/tmp/m2-lint-r2-issue-137.out`        |
-| `make test` (upgrade alone)         | 455/455 passed, 0 skipped, 19 binaries; doctests 3 passed, 1 ignored | `/tmp/m2-test-issue-137.out`           |
-| focused extractor tests             | 3/3 passed                                                           | `/tmp/m3-unit-tests-r2-issue-137.out`  |
-| focused process tests               | 2/2 passed                                                           | `/tmp/m3-e2e-tests-issue-137.out`      |
-| mutation check                      | failed for the intended reason (`Makefile` vs `mutated`)             | `/tmp/m3-mutation-check-issue-137.out` |
-| `make test` (with regression tests) | 460/460 passed, 0 skipped, 20 binaries; doctests 3 passed, 1 ignored | `/tmp/fix-test-issue-137.out`          |
+| Gate                                | Result                                                               | Log                                     |
+| ----------------------------------- | -------------------------------------------------------------------- | --------------------------------------- |
+| `make typecheck`                    | pass, 15 min 17 s                                                    | `/tmp/m2-typecheck-issue-137.out`       |
+| `make lint`                         | pass, 5 min 24 s after admission                                     | `/tmp/m2-lint-r2-issue-137.out`         |
+| `make test` (upgrade alone)         | 455/455 passed, 0 skipped, 19 binaries; doctests 3 passed, 1 ignored | `/tmp/m2-test-issue-137.out`            |
+| focused extractor tests             | 3/3 passed                                                           | `/tmp/m3-unit-tests-r2-issue-137.out`   |
+| focused process tests               | 3/3 passed                                                           | `/tmp/fix2-ambient-tests-issue-137.out` |
+| mutation check                      | failed for the intended reason (`Makefile` vs `mutated`)             | `/tmp/m3-mutation-check-issue-137.out`  |
+| `make test` (with regression tests) | 461/461 passed, 0 skipped, 20 binaries; doctests 3 passed, 1 ignored | `/tmp/fix2-test-issue-137.out`          |
 
 _Table 2: Migrated gate evidence._
 
 File-size evidence: `tests/cli_e2e.rs` is 347 lines and
-`tests/cli_ambient_sources.rs` is 73 lines; `src/adapters/cli.rs` is 267 lines
+`tests/cli_ambient_sources.rs` is 98 lines; `src/adapters/cli.rs` is 267 lines
 and `src/adapters/cli_tests.rs` is 50 lines. No code file changed by this
 migration exceeds 400 lines. Two pre-existing files remain over the limit and
 are unchanged from the base: `tests/build_standard_contract.rs` (418 lines) and
 `tests/ci_step_env_contract.rs` (490 lines). Splitting them is separate,
 out-of-scope work; this focused migration records them as an accepted
-pre-existing exception.
+pre-existing exception and tracks the split in issue #146.
 
 ### Release target evidence
 
@@ -711,12 +713,12 @@ Evidence: `/tmp/target-x86-musl-build-issue-137.out`,
   to files changed by the migration and recorded the two pre-existing
   exceptions, and cited both ambient-source failure tests precisely.
 - 2026-12-04: resolved the ExecPlan and issue assessments. Split the process
-  tests into `tests/cli_ambient_sources.rs` so no code file exceeds the
-  400-line limit, clarified the signed net-line tolerance and recorded the
-  measured configuration counts, recorded the pre-migration evidence exception,
-  scoped `EP-M5` to a ready PR handed to the authorized merge lifecycle, and
-  added locked builds for both musl release targets.
+  tests into `tests/cli_ambient_sources.rs` so the files changed here stay
+  below the 400-line limit, clarified the signed net-line tolerance and
+  recorded the measured configuration counts, recorded the pre-migration
+  evidence exception, scoped `EP-M5` to a ready PR handed to the authorized
+  merge lifecycle, and added locked builds for both musl release targets.
 - 2026-12-04: recorded the eight-gate baseline, the migrated dependency graph,
-  the feature evidence, the 460-test inventory, the focused-test and mutation
+  the feature evidence, the 461-test inventory, the focused-test and mutation
   evidence, the documentation import corrections, and the revised file
   tolerance; prepared the plan for delivery.

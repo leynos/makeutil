@@ -71,3 +71,28 @@ fn stdin_filename_cannot_come_from_environment(mut makeutil_command: Command) {
             .contains("--stdin-filename is required when PATH is -")
     );
 }
+
+/// A configuration file cannot supply the logical stdin name either.
+#[rstest]
+fn stdin_filename_cannot_come_from_configuration(mut makeutil_command: Command) {
+    let temporary = tempfile::tempdir().expect("temporary directory should exist");
+    let mut config = tempfile::NamedTempFile::new_in(temporary.path())
+        .expect("configuration fixture should be created");
+    config
+        .write_all(b"stdin_filename = \"config-logical.mk\"\n")
+        .expect("configuration fixture should be written");
+
+    let output = makeutil_command
+        .env("MAKEUTIL_PARSE_CONFIG_PATH", config.path())
+        .args(["parse", "-"])
+        .write_stdin("all:\n")
+        .output()
+        .expect("binary should run");
+
+    assert_eq!(output.status.code(), Some(2));
+    assert_eq!(output.stdout, [] as [u8; 0]);
+    assert!(
+        String::from_utf8_lossy(&output.stderr)
+            .contains("--stdin-filename is required when PATH is -")
+    );
+}
