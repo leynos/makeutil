@@ -25,11 +25,19 @@ compact and omits build output such as `target/`.
 │   ├── adrs/
 │   │   └── adr-0001-single-file-gnu-make-parse.md
 │   ├── execplans/
-│   │   └── adr-0001-single-file-gnu-make-parse.md
+│   │   ├── adr-0001-single-file-gnu-make-parse.md
+│   │   └── issue-137-migrate-from-ortho-config-v0-8-0-to-v0-12-0.md
 │   ├── contents.md
 │   ├── design.md
 │   ├── developers-guide.md
+│   ├── ortho-config-migration-applicability.md
+│   ├── ortho-config-provenance.md
 │   ├── ortho-config-users-guide.md
+│   ├── ortho-config-v0-8-0-users-guide.md
+│   ├── ortho-config-v0-9-0-migration-guide.md
+│   ├── ortho-config-v0-10-0-migration-guide.md
+│   ├── ortho-config-v0-11-0-migration-guide.md
+│   ├── ortho-config-v0-12-0-migration-guide.md
 │   ├── polonius.md
 │   ├── repository-layout.md
 │   ├── terms-of-reference.md
@@ -82,6 +90,8 @@ compact and omits build output such as `target/`.
 - `docs/execplans/`: Holds living, approval-gated implementation plans.
 - `docs/execplans/adr-0001-single-file-gnu-make-parse.md`: Plans the staged,
   test-first implementation of ADR-0001.
+- `docs/execplans/issue-137-migrate-from-ortho-config-v0-8-0-to-v0-12-0.md`:
+  Plans and records the OrthoConfig v0.12.0 migration.
 - `docs/contents.md`: Indexes the documentation set and should be updated when
   documentation files are added, renamed, or removed.
 - `docs/design.md`: Defines the living technical design, including the command
@@ -92,8 +102,19 @@ compact and omits build output such as `target/`.
   tooling used to work on the generated project.
 - `docs/polonius.md`: Records the Polonius compiler contract, borrow-centric
   design rules, and audited migration sites.
-- `docs/ortho-config-users-guide.md`: Imports the command-line and configuration
-  library guidance used to plan the CLI adapter.
+- `docs/ortho-config-users-guide.md`: Imports the OrthoConfig v0.12.0
+  command-line and configuration library guidance used by the CLI adapter.
+- `docs/ortho-config-v0-8-0-users-guide.md`: Retains the earlier v0.8.0-era
+  import as historical documentation.
+- `docs/ortho-config-v0-9-0-migration-guide.md`,
+  `docs/ortho-config-v0-10-0-migration-guide.md`,
+  `docs/ortho-config-v0-11-0-migration-guide.md`, and
+  `docs/ortho-config-v0-12-0-migration-guide.md`: Import the upstream release
+  migration guides.
+- `docs/ortho-config-provenance.md`: Records imported sources, verified
+  SHA-256 digests, retained history, and relative-link mappings.
+- `docs/ortho-config-migration-applicability.md`: Records how each upstream
+  migration-guide section applies to `makeutil`.
 - `docs/repository-layout.md`: Documents the repository tree and path
   responsibilities.
 - `docs/terms-of-reference.md`: Defines the problem space, stakeholders, scope,

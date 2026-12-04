@@ -1,0 +1,527 @@
+# Migrate OrthoConfig from v0.8.0 to v0.12.0
+
+This ExecPlan (execution plan) is a living document. The sections `Constraints`,
+`Tolerances`, `Risks`, `Progress`, `Surprises & discoveries`, `Decision log`,
+`Outcomes & retrospective`, `Conformance basis`, and `Verification plan` must
+be kept up to date as work proceeds.
+
+Status: IN PROGRESS
+
+Branch: `issue-137-migrate-from-ortho-config-v0-8-0-to-v0-12-0`
+
+Roadmap item: none. The governing work item is makeutil issue #137.
+
+Implementation authority: the task message requests a tested migration pull
+request and states that the turn must not end until the pull request is merged
+or an impasse is reached. That standing instruction authorizes implementation
+without a separate plan-approval pause.
+
+## Purpose / big picture
+
+`makeutil` provides one subcommand, `makeutil parse`, which turns one GNU
+Makefile into deterministic JSON facts. The command-line front end is built on
+the `ortho_config` crate: Clap parses the command line, and OrthoConfig's
+`CliValueExtractor::extract_user_provided` converts only the values the user
+typed into a `ParseArgs` value. The project deliberately does not consult
+environment variables or configuration files for `parse` arguments, so a
+Makefile path can never come from ambient state.
+
+The repository currently requires `ortho_config` 0.8.0. This plan upgrades the
+dependency to the published 0.12.0 release, imports the release documentation
+verbatim, and proves that the observable CLI, JSON, and exit-code contracts are
+unchanged. After the change, a user runs the same command and observes the same
+JSON:
+
+```shell
+makeutil parse Makefile
+```
+
+and an invocation that tries to smuggle a path through the environment still
+fails exactly as before:
+
+```shell
+MAKEUTIL_PARSE_PATH=elsewhere.mk makeutil parse
+```
+
+The crate's only Cargo feature, `serde_json`, continues to forward to
+`ortho_config/serde_json`, and the default feature set keeps OrthoConfig's own
+default features disabled.
+
+## Constraints
+
+- Preserve the public CLI: the `parse` subcommand, `PATH`, `-`,
+  `--stdin-filename`, help, version, and every exit code.
+- Preserve the JSON report schema at version 1 and all `insta` snapshots.
+- Preserve the rule that environment variables and configuration files cannot
+  supply `parse` arguments.
+- Keep `ortho_config` at `default-features = false` with the `toml` feature,
+  and keep makeutil's `serde_json` feature forwarding to
+  `ortho_config/serde_json`.
+- Do not change the pinned compiler (`nightly-2026-11-06`); upstream declares
+  Rust 1.89.0 and the pin is newer. No `rust-version` floor exists locally.
+- Do not edit imported upstream documents after import. They are copied byte
+  for byte; provenance and link mappings live in a separate repository-owned
+  document.
+- Keep each Rust source file below 400 lines and obey the repository's
+  `missing_docs`, Clippy, and Whitaker policy.
+- Do not modify `typos.toml` by hand; repository spelling exceptions belong in
+  `typos.local.toml`.
+- All work happens on
+  `issue-137-migrate-from-ortho-config-v0-8-0-to-v0-12-0`; `main` is not
+  modified directly.
+
+## Tolerances (exception triggers)
+
+Counts exclude this ExecPlan file and any other file under `docs/execplans/`.
+The comparison base is commit `ce60a37` (the branch start).
+
+- Files: stop and escalate if implementation changes more than 16 non-ExecPlan
+  files.
+- Code: stop and escalate if code changes exceed 200 net lines. Code means
+  `src/` and `tests/`.
+- Configuration: stop and escalate if configuration changes exceed 80 net
+  lines. Configuration means `Cargo.toml`, `Cargo.lock`, `Makefile`, and
+  `.github/`.
+- Documentation: stop and escalate if documentation changes exceed 7,000 net
+  lines. Documentation means `docs/`, including the imported upstream guides
+  but excluding ExecPlan files. The five verbatim imports total about 5,000
+  lines, and the new user's guide alone is 3,402 lines; the remaining budget
+  covers provenance, applicability, and index updates.
+- Interface: stop and escalate if a public API change beyond the dependency
+  bump is required.
+- Dependencies: stop and escalate if a dependency other than `ortho_config`
+  and its own transitive graph must change.
+- Iterations: stop and escalate if the same gate still fails after three
+  focused fix attempts.
+- Time: stop and escalate if one milestone takes more than four hours of active
+  work.
+- Ambiguity: stop and present options if two readings of the issue would lead
+  to materially different deliverables.
+
+Budget rationale: the reconnaissance below found one dependency declaration,
+one lockfile, one derive use site, and no discovery, localization, metadata, or
+subcommand-merge integration. The code budget therefore covers a small
+regression-test module plus possible derive-compatibility edits. The
+documentation budget covers five verbatim imports (about 5,000 lines in total,
+including a 3,402-line user's guide) plus provenance, applicability, and index
+updates.
+
+## Risks
+
+- Risk: the 0.12.0 derive expansion triggers stricter lints (missing docs,
+  Clippy pedantic, Whitaker) in this crate. Severity: medium Likelihood: medium
+  Mitigation: build the locked graph early; fix findings in repository code
+  rather than silencing them.
+- Risk: the new transitive `ortho_l10n`/`toml 1.x`/`dirs 7` graph changes the
+  no-default feature resolution or duplicates a dependency in an unexpected
+  way. Severity: low Likelihood: medium Mitigation: inspect
+  `cargo tree -e features` for both feature sets and record the inverse trees.
+- Risk: imported upstream Markdown fails the repository's formatting, spelling,
+  or provenance gates. Severity: medium Likelihood: low Mitigation: run
+  `make check-fmt`, `make markdownlint`, and `make spelling` immediately after
+  import; fix the repository-owned gate configuration only where the exemption
+  is the established pattern for verbatim upstream guides.
+- Risk: `extract_user_provided` semantics drift between 0.8.0 and 0.12.0.
+  Severity: high Likelihood: low Mitigation: compare the generated
+  `CliValueExtractor` implementation in both macro releases and pin the
+  observable behaviour with unit and process-level tests.
+- Risk: the upstream 0.12.0 documentation cannot be fetched, or a digest
+  differs. Severity: medium Likelihood: low Mitigation: fetch from the pinned
+  commit, verify all five SHA-256 digests before import, and stop if any differ.
+- Risk: a no-default-features build fails upstream in both releases, so the
+  failure category changes even though the feature resolution does not.
+  Severity: low Likelihood: high Mitigation: record the limitation and verify
+  that `--no-default-features` still resolves without
+  `ortho_config/serde_json`; do not claim a compilation guarantee the upstream
+  crate does not provide.
+
+## Progress
+
+- [x] (2026-12-04) Reconnaissance of the repository, issue, upstream sources,
+  and migration guides; all five upstream digests verified.
+- [x] (2026-12-04) Baseline compiler recorded and the check-format, lint,
+  typecheck, and audit gates passed. The full test and documentation gates are
+  still running while the documentation import begins.
+- [ ] `EP-M1` Import the v0.12.0 documentation byte for byte with provenance and
+  link mappings; update the documentation index and layout.
+- [ ] `EP-M2` Bump `ortho_config` to 0.12.0, regenerate the lockfile with
+  targeted updates, and verify the resolved graph and feature sets.
+- [ ] `EP-M3` Add regression coverage for the explicit-only CLI extraction and
+  the unchanged environment/configuration isolation; run focused tests.
+- [ ] `EP-M4` Record migration-guide applicability and update the live
+  developer guidance.
+- [ ] `EP-M5` Run the complete commit gates, request CodeRabbit review, clear
+  findings, push, open the draft PR, and babysit it to equilibrium and merge.
+
+## Surprises & discoveries
+
+- Observation: the 0.12.0 macro no longer gates the generated
+  `CliValueExtractor` implementation on the caller crate's `serde_json`
+  feature, because that gate tested the wrong crate. The generated extraction
+  body is otherwise unchanged from 0.8.0. Evidence: `ortho_config_macros` 0.8.0
+  and 0.12.0 `src/derive/generate/ortho_impl.rs`. Impact: default builds are
+  unaffected; the previously documented upstream no-default compilation defect
+  remains and is not made worse.
+- Observation: `ortho_config` 0.12.0 depends on `toml 1.0` (optional, enabled by
+  the `toml` feature) and on `ortho_l10n 0.12.0`, while the repository keeps a
+  separate development dependency on `toml 0.9.12` for reading manifests.
+  Evidence: upstream `Cargo.toml`; repository `Cargo.toml`. Impact: the
+  lockfile may legitimately contain two `toml` majors; the inverse tree must
+  identify the owners rather than force one version.
+- Observation: `make lint` emits a Cargo warning that `unstable.embed-metadata`
+  is an unused configuration key in `.cargo/config.toml`, and the build-limits
+  adapter reports that sccache is not serving some compilations. Evidence:
+  `/tmp/baseline-lint-issue-137.out`. Impact: both are pre-existing host or
+  toolchain conditions; the lint gate still exits zero and the footprint
+  contract still reads the native key, so neither is caused by this migration.
+- Observation: the shared compile queue makes a cold gate take 14 to 16
+  minutes; a build that reports waiting for a compile slot is queued, not
+  failed. Evidence: `build-limits-status` and the baseline logs. Impact: allow
+  long timeouts and never start a duplicate build.
+
+## Decision log
+
+- D1. Decision: import the upstream documents with the `ortho-config-` prefix
+  and keep them byte for byte. Rationale: the prefix follows the established
+  local convention and avoids collisions with makeutil's own `users-guide.md`
+  and `v0-1-*` migration guides. Rewriting relative links would break the
+  byte-for-byte provenance requirement, so a separate mapping table records
+  their resolution instead. Date/Author: 2026-12-04, implementation agent.
+- D2. Decision: retain the earlier imported guide as
+  `docs/ortho-config-v0-8-0-users-guide.md`. Rationale: the issue requires
+  historical guides to be retained, and the file records the exact API surface
+  the old implementation targeted. Date/Author: 2026-12-04, implementation
+  agent.
+- D3. Decision: implement no source change beyond the dependency bump unless a
+  gate proves one is required. Rationale: the repository uses only Clap parsing
+  plus `extract_user_provided`; comparison of the 0.8.0 and 0.12.0 macro bodies
+  shows no change on that path. The deliverable is evidence, not churn.
+  Date/Author: 2026-12-04, implementation agent.
+- D4. Decision: keep the pinned `nightly-2026-11-06` toolchain and add no
+  `rust-version` floor. Rationale: upstream requires Rust 1.89.0 and the pin is
+  newer; the repository declares no floor, so adding one would be an unverified
+  new promise. Revisit only with a compiler-matrix gate. Date/Author:
+  2026-12-04, implementation agent.
+
+## Outcomes & retrospective
+
+`<fill at completion.>`
+
+## Context and orientation
+
+The repository is a single Rust package (`makeutil` 0.1.2, edition 2024) with
+one binary target. `src/main.rs` composes process streams and calls
+`makeutil::adapters::cli::run_from`. `src/adapters/cli.rs` defines `Cli`,
+`Command::Parse`, and `ParseArgs`. `ParseArgs` derives `Parser`, `Deserialize`,
+`Serialize`, and `OrthoConfig`; its `stdin_filename` field carries
+`#[ortho_config(cli_default_as_absent)]` so Clap defaults would be treated as
+absent. `run_from_with_reader` parses with Clap, then calls
+`ParseArgs::extract_user_provided(&ArgMatches)` and deserializes the resulting
+JSON object into `ParseArgs`. `run_parse` then reads bytes through the injected
+`SourceReader` or stdin and calls `parse_source`, which emits the report.
+
+Inspected base revision: `ce60a37` on
+`issue-137-migrate-from-ortho-config-v0-8-0-to-v0-12-0` (clean checkout).
+
+The only Cargo feature is `serde_json`, which forwards to
+`ortho_config/serde_json`. `ortho_config` is declared with
+`default-features = false, features = ["toml"]`, so a default makeutil build
+enables exactly OrthoConfig's `toml` and `serde_json` features. The project
+documentation in `docs/developers-guide.md` (parser-boundary section) states
+that path and stdin filename values must use explicit `ArgMatches` extraction
+without file or environment layers.
+
+The relevant tests are:
+
+- `tests/cli_e2e.rs`: black-box process tests, including
+  `environment_and_config_cannot_supply_parse_arguments`, help/version streams,
+  exit codes, stdin handling, and hostile-source inertness.
+- `tests/parse_bdd.rs` and `tests/features/parse.feature`: behavioural parse
+  scenarios.
+- `tests/report_schema.rs` and `tests/snapshots/`: JSON schema and snapshot
+  contracts.
+- `tests/domain_contract.rs`: domain invariants.
+- `src/adapters/makefile*.rs` test modules: parser adapter tests.
+
+The gate commands are `make check-fmt`, `make lint`, `make typecheck`,
+`make test`, `make markdownlint`, `make spelling`, `make provenance`,
+`make nixie`, `make test-workflow-contracts`, and `make validate-makefile`.
+`make all` runs the first four plus `test-workflow-contracts` and `spelling`.
+The pinned compiler is `nightly-2026-11-06` (`rust-toolchain.toml`); upstream
+`ortho_config` 0.12.0 declares `rust-version = "1.89.0"`.
+
+No comparable prior ExecPlan raised its budgets, so the tolerances above are
+first estimates for this repository.
+
+## Conformance basis
+
+Upstream artefacts inspected:
+
+- `makeutil` issue #137, "Migrate from ortho_config v0.8.0 to v0.12.0".
+- `ortho_config` annotated tag `v0.12.0`, tag object
+  `33317381aeab22b4639aa1733658b1c23e2baa2a`, commit
+  `00d273c3bf3fa0b8009195c67be354df907c4a41`.
+- Upstream `CHANGELOG.md` at that commit (SHA-256
+  `e900c3409a2533af6abe1e2082bd863e3b88b10d7e34c64213de13bfb3e9e591`).
+- Upstream `docs/users-guide.md`, `docs/v0-9-0-migration-guide.md`,
+  `docs/v0-10-0-migration-guide.md`, `docs/v0-11-0-migration-guide.md`, and
+  `docs/v0-12-0-migration-guide.md` at that commit; digests are recorded in
+  `docs/ortho-config-provenance.md`.
+- Repository Terms of Reference, technical design, ADR-0001..0004,
+  `docs/developers-guide.md`, and `docs/users-guide.md` at `ce60a37`.
+
+Named requirements and gaps:
+
+- `REQ-version`: every direct requirement and the resolved graph use
+  `ortho_config`/`ortho_config_macros` 0.12.0.
+- `REQ-contract`: the CLI, JSON, localization (none), and generated-output
+  contracts are byte-for-byte unchanged.
+- `REQ-provenance`: the five upstream documents are imported byte for byte and
+  their source, destination, and digest are recorded.
+- `REQ-applicability`: every migration-guide section is assessed against this
+  application and the outcome is recorded.
+- `REQ-gates`: repository formatting, lint, typecheck, test, documentation, and
+  workflow gates pass on the locked graph.
+- `GAP-baseline`: no recorded baseline compiler, inventory, or gate evidence
+  exists for this branch.
+- `GAP-evidence`: no regression test currently pins the OrthoConfig extraction
+  contract directly.
+
+Trace map:
+
+```plaintext
+REQ-version      -> EP-M2 -> cargo tree -i ortho_config@0.12.0 / Cargo.lock
+REQ-contract     -> EP-M3 -> tests::cli_e2e / cli::tests / snapshots
+REQ-provenance   -> EP-M1 -> docs/ortho-config-provenance.md
+REQ-applicability-> EP-M4 -> docs/ortho-config-migration-applicability.md
+REQ-gates        -> EP-M5 -> make all / make markdownlint / make nixie
+GAP-baseline     -> EP-M0 -> baseline gate log summary
+GAP-evidence     -> EP-M3 -> tests::cli::explicit_extraction_* 
+```
+
+## Verification plan
+
+### Abstract model
+
+The relevant model is the CLI input pipeline:
+
+```plaintext
+argv -> clap parse -> ArgMatches -> extract_user_provided -> JSON object
+     -> serde deserialize -> ParseArgs -> source read -> parse_source -> report
+```
+
+OrthoConfig owns only the middle extraction step. The environment and
+configuration-file layers are deliberately outside this pipeline. For a
+successful parse, the report's `source.path` must equal the caller-supplied
+`PATH` (or `--stdin-filename` when `PATH` is `-`), and the exit code must be
+`0` for a complete report, `1` for a recovered report, and `2` for any
+invocation, input, or output failure.
+
+### Invariants and lemmas
+
+- `INV-explicit-only`: the values reaching `ParseArgs` are exactly those present
+  on the command line; environment variables and configuration files cannot add
+  or replace them. Established by `tests/cli_e2e.rs`.
+- `INV-absent-option`: an omitted `--stdin-filename` is absent from the
+  extracted JSON and deserializes to `None`, while a supplied one is present
+  verbatim. Established by the new `src/adapters/cli.rs` unit test and the
+  process tests.
+- `INV-contract`: the JSON schema, snapshots, exit codes, and stream routing are
+  unchanged from `ce60a37`. Established by the existing suites.
+- `L-extractor`: `extract_user_provided` in 0.12.0 returns the same object as
+  0.8.0 for the `ParseArgs` shape. Established by source comparison plus the
+  new unit test.
+
+### Axioms (trusted, not verified here)
+
+- `AXIOM-clap`: Clap reports `ValueSource::CommandLine` exactly for values
+  supplied through argv, and rejects a missing required positional before
+  application code runs. Source: Clap 4 documentation and the existing tests.
+- `AXIOM-ortho`: `ortho_config` 0.12.0's documented `CliValueExtractor`
+  contract is as stated in its API documentation and its own test suite.
+- `AXIOM-schema`: JSON Schema draft validation in `jsonschema` behaves as the
+  existing `tests/report_schema.rs` assumes.
+
+### Methods per obligation
+
+- Obligation: `INV-explicit-only`.
+  Method: parameterized black-box process tests with `assert_cmd`, which are
+  the only place environment mutation is permitted because it is confined to
+  the child process. Rationale: the promise belongs to the executable boundary.
+  Domain: environment variables `MAKEUTIL_PARSE_PATH`,
+  `MAKEUTIL_PARSE_STDIN_FILENAME`, and `MAKEUTIL_PARSE_CONFIG_PATH`; a valid
+  configuration file; explicit argv variants. Artefact: `tests/cli_e2e.rs`.
+  Evidence: before the migration these tests pass on 0.8.0; after the bump they
+  must still pass on 0.12.0. Non-vacuity: the negative case sets every tempting
+  ambient source and asserts failure; the positive case sets the same sources
+  while supplying explicit argv and asserts the explicit path is the one
+  reported.
+- Obligation: `INV-absent-option` and `L-extractor`.
+  Method: named unit test driving `Cli::command()` and
+  `ParseArgs::extract_user_provided` with three argv shapes. Rationale: this
+  isolates the exact third-party contract the project relies on. Artefact: new
+  `#[cfg(test)]` module in `src/adapters/cli.rs`. Evidence:
+  `cargo nextest run -E 'test(cli::tests)'` (or the equivalent
+  `cargo test --lib cli::tests`). Non-vacuity: the test must fail if the
+  extractor starts including absent options or drops explicit ones.
+- Obligation: `INV-contract`.
+  Method: existing schema, snapshot, behavioural, and process suites.
+  Rationale: these are the repository's specified contract boundaries. Artefact:
+  `tests/report_schema.rs`, `tests/snapshots/*.snap`, `tests/parse_bdd.rs`,
+  `tests/cli_e2e.rs`. Evidence: `make test` passes with the same counts as the
+  baseline. Non-vacuity: snapshot and schema assertions compare concrete
+  expected documents, not derived duplicates.
+
+### Formal verification decision
+
+No new invariant requires model checking or deductive proof. The change is a
+dependency upgrade whose behaviour is observable at process boundaries; the
+proportionate methods are the existing example-based suites plus focused unit
+and process tests. Stronger methods would add no coverage of the third-party
+internals, which are trusted axioms here.
+
+### Suggested BDD features
+
+Existing `tests/features/parse.feature` already covers the observable parse
+outcome. This plan adds no new user-facing capability, so no new feature file
+is proposed.
+
+## Plan of work
+
+`EP-M0` Baseline. Run the full gate suite on `ce60a37` and record compiler
+identity, per-gate results, test counts, skips, and known host limitations.
+
+`EP-M1` Documentation import. Rename `docs/ortho-config-users-guide.md` to
+`docs/ortho-config-v0-8-0-users-guide.md`, copy the five verified upstream
+files into `docs/` as `docs/ortho-config-users-guide.md` and
+`docs/ortho-config-v0-{9,10,11,12}-0-migration-guide.md`, add
+`docs/ortho-config-provenance.md`, and update `docs/contents.md`,
+`docs/repository-layout.md`, and the `provenance` target's verbatim-upstream
+exemptions in `Makefile`. Re-run formatting, Markdown lint, spelling, and
+provenance, and re-verify every imported digest.
+
+`EP-M2` Dependency update. Change the `ortho_config` requirement in
+`Cargo.toml` to version `0.12.0` with `default-features = false` and
+`features = ["toml"]`, run targeted `cargo update -p` commands, and verify the
+graph with `cargo tree -i`, `cargo tree -e features`, and
+`cargo metadata --locked`. Build the locked graph on `nightly-2026-11-06`.
+
+`EP-M3` Regression coverage. Add `src/adapters/cli_tests.rs` with the extractor
+unit tests and register it from `src/adapters/cli.rs` with
+`#[cfg(test)] #[path = "cli_tests.rs"] mod tests;`. Strengthen
+`tests/cli_e2e.rs` with an explicit-argv success case and an
+environment-cannot-supply-`--stdin-filename` failure case. Run focused tests,
+then the wider suite.
+
+`EP-M4` Documentation. Add `docs/ortho-config-migration-applicability.md`
+recording each section of the v0.9.0, v0.10.0, v0.11.0, and v0.12.0 guides as
+applicable or not applicable with the reason. Update `docs/developers-guide.md`
+with the 0.12.0 version and the unchanged explicit-extraction contract.
+
+`EP-M5` Delivery. Run every gate sequentially, request CodeRabbit review,
+address findings, commit, push, open a draft PR with evidence, and babysit it
+to equilibrium and merge.
+
+## Milestones and plateaus
+
+- `EP-M0` baseline evidence. Acceptance: each gate result and test count
+  recorded. Recovery: rerun the failed gate; no tracked file changes.
+- `EP-M1` imported documentation. Acceptance: digests re-verified after copy,
+  indexes updated, documentation gates pass. Recovery: delete the import commit
+  with `git reset --hard` to the prior commit.
+- `EP-M2` updated graph. Acceptance: only 0.12.0 resolves, build succeeds.
+  Recovery: restore `Cargo.toml` and `Cargo.lock` from `HEAD`.
+- `EP-M3` regression coverage. Acceptance: focused tests fail against a
+  deliberately wrong expectation (red) and pass with the correct one (green),
+  then the wider suite passes. Recovery: revert the test commit.
+- `EP-M4` applicability and guide updates. Acceptance: documentation gates pass
+  and every guide section has a recorded disposition.
+- `EP-M5` delivery. Acceptance: all local gates and CI pass; CodeRabbit has no
+  unresolved concerns; PR merged.
+
+Compatibility decision: none required beyond the existing public CLI and JSON
+contracts; no external consumer of the internal `ParseArgs` type exists.
+
+## Concrete steps
+
+Working directory: repository root.
+
+```plaintext
+EP-M0: make check-fmt; make lint; make typecheck; make test; make markdownlint;
+       make nixie; make test-workflow-contracts; make validate-makefile
+EP-M1: sha256sum docs/ortho-config-*.md; make check-fmt; make markdownlint;
+       make spelling; make provenance
+EP-M2: cargo update -p ortho_config --precise 0.12.0;
+       cargo tree -i ortho_config@0.12.0; cargo tree -i ortho_config_macros@0.12.0;
+       cargo metadata --locked --format-version 1
+EP-M3: cargo nextest run -E 'test(cli::tests)';
+       cargo nextest run --all-targets --all-features
+EP-M4: make check-fmt; make markdownlint; make nixie
+EP-M5: make all; make markdownlint; make nixie; coderabbit review --agent
+```
+
+Logs use `/tmp/<action>-makeutil-<branch>.out` with `set -o pipefail`.
+
+## Validation and acceptance
+
+- `make all` passes with the same test inventory as baseline.
+- `cargo tree -i ortho_config@0.12.0` shows only `makeutil`; the inverse tree
+  for `ortho_config_macros@0.12.0` shows only `ortho_config@0.12.0`.
+- `cargo tree -e features -p makeutil` shows the `toml` feature and, under the
+  default build, `serde_json`; `--no-default-features` resolves without
+  `ortho_config/serde_json`.
+- `tests/cli_e2e.rs` passes, including the strengthened ambient-source cases.
+- The new unit test fails if extraction includes an absent option or omits an
+  explicit one.
+- `make check-fmt`, `make lint`, `make typecheck`, `make test`,
+  `make markdownlint`, `make nixie`, and `make test-workflow-contracts` pass.
+- Every imported document's SHA-256 matches the value recorded in
+  `docs/ortho-config-provenance.md`.
+
+## Idempotence and recovery
+
+The dependency update and document import are idempotent: rerunning the copy
+overwrites the same bytes, and `cargo update --precise` either reports the
+already-resolved version or performs the same update. If a gate fails, read the
+cited log; rerun only after a fix. Each milestone is a separate commit so a
+failure can be reverted without losing earlier milestones. The working tree is
+clean at the start; the shared stash is not used.
+
+## Artefacts and notes
+
+### Baseline (`ce60a37`, `nightly-2026-11-06`)
+
+Compiler: `rustc 1.101.0-nightly (249c1e4e3 2026-11-05)`. Cargo:
+`cargo 1.101.0-nightly (3c747ea3e 2026-11-03)`.
+
+| Gate                           | Result           | Log                                     |
+| ------------------------------ | ---------------- | --------------------------------------- |
+| `make check-fmt`               | pass, 2 s        | `/tmp/baseline-check-fmt-issue-137.out` |
+| `make lint`                    | pass, 835 s      | `/tmp/baseline-lint-issue-137.out`      |
+| `make typecheck`               | pass, 936 s      | `/tmp/baseline-typecheck-issue-137.out` |
+| `make audit`                   | pass, 4 warnings | `/tmp/baseline-audit-issue-137.out`     |
+| `make test`                    | pending          | `/tmp/baseline-test-issue-137.out`      |
+| `make markdownlint`            | pending          | pending                                 |
+| `make nixie`                   | pending          | pending                                 |
+| `make test-workflow-contracts` | pending          | pending                                 |
+| `make validate-makefile`       | pending          | pending                                 |
+
+_Table 1: Baseline gate evidence._
+
+The audit warnings are advisory (unsound or yanked notices for transitive
+crates); the audit exits zero in the repository's configured mode.
+
+## Interfaces and dependencies
+
+- The only production dependency change is the `ortho_config` requirement at
+  `0.12.0` with `default-features = false` and `features = ["toml"]`.
+- makeutil's `serde_json` feature remains `["ortho_config/serde_json"]`.
+- The crate continues to use `ortho_config::CliValueExtractor` and
+  `ortho_config::OrthoConfig`; no new public item is introduced.
+- `ParseArgs` keeps `#[ortho_config(prefix = "MAKEUTIL_PARSE_")]` and
+  `#[ortho_config(cli_default_as_absent)]` on `stdin_filename`.
+
+## Revision note
+
+- 2026-12-04: initial draft based on the issue, the pinned upstream release,
+  and repository reconnaissance. Baseline evidence pending.

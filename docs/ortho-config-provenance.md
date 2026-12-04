@@ -1,0 +1,69 @@
+# OrthoConfig imported documentation provenance
+
+This document records the provenance of the OrthoConfig reference material
+imported into `docs/`. The imported files are upstream documents copied byte
+for byte; do not edit them locally. Re-import them from a released tag and
+update this record instead.
+
+## Imported release
+
+- Upstream repository: <https://github.com/leynos/ortho-config>
+- Annotated tag: `v0.12.0`
+- Tag object: `33317381aeab22b4639aa1733658b1c23e2baa2a`
+- Tagged commit: `00d273c3bf3fa0b8009195c67be354df907c4a41`
+- Imported on: 2026-12-04
+- Verification: every destination file matched the SHA-256 digest published
+  for the tagged commit before it was committed.
+
+| Upstream source                   | Local destination                              | SHA-256                                                            |
+| --------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------ |
+| `docs/users-guide.md`             | `docs/ortho-config-users-guide.md`             | `cf9bfb6f8d1b51a6153cca43d1c3b11d1ce9078a62e1163e7d889772bd5e7eaf` |
+| `docs/v0-9-0-migration-guide.md`  | `docs/ortho-config-v0-9-0-migration-guide.md`  | `c174c424f91c055201d6a8ec644b0a3b2c7aa681ffbd052d9d6152d78eb2f49d` |
+| `docs/v0-10-0-migration-guide.md` | `docs/ortho-config-v0-10-0-migration-guide.md` | `b5331aa6cfcc07b3dcd188c620db98d0a1a1f13b0c8ef96d88913d701bca25bf` |
+| `docs/v0-11-0-migration-guide.md` | `docs/ortho-config-v0-11-0-migration-guide.md` | `b19d19d05c644829585e5e78f7972d7d68487ff35501695890ea4fddad5f98da` |
+| `docs/v0-12-0-migration-guide.md` | `docs/ortho-config-v0-12-0-migration-guide.md` | `1df1d8a62835f0208af65ea88121fb4c6a8a2c174bfe1e8a679077a9d77447e1` |
+
+_Table 1: Imported files and their verified digests._
+
+Verify a destination with:
+
+```shell
+sha256sum docs/ortho-config-users-guide.md docs/ortho-config-v0-*-migration-guide.md
+```
+
+## Retained historical guide
+
+`docs/ortho-config-v0-8-0-users-guide.md` is the user's guide imported for the
+v0.8.0-era implementation. It is retained unchanged for history and is
+superseded by `docs/ortho-config-users-guide.md`. Its upstream links continue
+to point at the upstream repository; do not treat them as current makeutil
+guidance.
+
+## Relative-link mappings
+
+Imported files keep their upstream relative links byte for byte. The table
+below records where those links land. Anchors are preserved verbatim, so an
+anchor written in an imported file can be appended to the local destination in
+this table.
+
+| Link target as written       | Local destination or resolution                       |
+| ---------------------------- | ----------------------------------------------------- |
+| `users-guide.md`             | `docs/ortho-config-users-guide.md`                    |
+| `v0-9-0-migration-guide.md`  | `docs/ortho-config-v0-9-0-migration-guide.md`         |
+| `v0-10-0-migration-guide.md` | `docs/ortho-config-v0-10-0-migration-guide.md`        |
+| `v0-11-0-migration-guide.md` | `docs/ortho-config-v0-11-0-migration-guide.md`        |
+| `v0-12-0-migration-guide.md` | `docs/ortho-config-v0-12-0-migration-guide.md`        |
+| `../CHANGELOG.md`            | Upstream `CHANGELOG.md` at the tagged commit          |
+| `../README.md`               | Upstream `README.md` at the tagged commit             |
+| `../examples/hello_world/`   | Upstream `examples/hello_world/` at the tagged commit |
+| `../ortho_l10n/README.md`    | Upstream `ortho_l10n/README.md` at the tagged commit  |
+| `adrs/...`                   | Upstream `docs/adrs/` at the tagged commit            |
+| `cargo-orthohelp-*.md`       | Upstream `docs/` at the tagged commit                 |
+| `developers-guide.md`        | Upstream `docs/developers-guide.md`, not this         |
+|                              | repository's developer guide                          |
+
+_Table 2: Relative-link resolution for imported documents._
+
+Links that already use an absolute URL are unchanged and resolve directly.
+makeutil's own `docs/users-guide.md` and `docs/developers-guide.md` are
+distinct documents; never redirect an imported relative link to them.
