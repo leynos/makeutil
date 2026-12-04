@@ -27,6 +27,8 @@ compact and omits build output such as `target/`.
 │   ├── execplans/
 │   │   ├── adr-0001-single-file-gnu-make-parse.md
 │   │   └── issue-137-migrate-from-ortho-config-v0-8-0-to-v0-12-0.md
+│   ├── cargo-orthohelp-api-guide.md
+│   ├── cargo-orthohelp-design.md
 │   ├── contents.md
 │   ├── design.md
 │   ├── developers-guide.md
@@ -92,6 +94,8 @@ compact and omits build output such as `target/`.
   test-first implementation of ADR-0001.
 - `docs/execplans/issue-137-migrate-from-ortho-config-v0-8-0-to-v0-12-0.md`:
   Plans and records the OrthoConfig v0.12.0 migration.
+- `docs/cargo-orthohelp-api-guide.md` and `docs/cargo-orthohelp-design.md`:
+  Route imported OrthoConfig links to the pinned upstream documents.
 - `docs/contents.md`: Indexes the documentation set and should be updated when
   documentation files are added, renamed, or removed.
 - `docs/design.md`: Defines the living technical design, including the command

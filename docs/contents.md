@@ -73,6 +73,9 @@ set.
   - [Imported documentation provenance](ortho-config-provenance.md) records the
     source commit, verified digests, retained history, and relative-link
     mappings for the imported guides.
+  - [cargo-orthohelp API guide route](cargo-orthohelp-api-guide.md) and
+    [design guide route](cargo-orthohelp-design.md) send imported links to the
+    pinned upstream documents.
   - [Historical v0.8.0 user's guide](ortho-config-v0-8-0-users-guide.md)
     preserves the guide imported for the previous dependency era.
 

@@ -496,3 +496,22 @@ Install the tools locally at the versions CI uses:
 change what the lint reports). CI installs the same pinned versions with the
 `install-yaml-lint` shared action before it runs `make lint`. The `YAMLLINT` and
 `ACTIONLINT` variables name the commands when they are not on `PATH`.
+
+## Imported OrthoConfig link routes
+
+The headings below exist only to route relative links written by the imported
+OrthoConfig user's guide. They are not makeutil contracts; each route points at
+the pinned upstream section.
+
+### Development build standard
+
+Read the upstream [development build standard][upstream-build] in the
+OrthoConfig repository.
+
+### The manual requirement-schema contract
+
+Read the upstream [manual requirement-schema contract][upstream-schema] in the
+OrthoConfig repository.
+
+[upstream-build]: https://github.com/leynos/ortho-config/blob/00d273c3bf3fa0b8009195c67be354df907c4a41/docs/developers-guide.md#development-build-standard
+[upstream-schema]: https://github.com/leynos/ortho-config/blob/00d273c3bf3fa0b8009195c67be354df907c4a41/docs/developers-guide.md#the-manual-requirement-schema-contract
