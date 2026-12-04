@@ -167,10 +167,9 @@ updates.
 - [x] (2026-12-04) `EP-M4` recorded the migration-guide applicability and
   updated the developer guide with the pinned requirement and extraction rule.
 - [x] (2026-12-04) `EP-M5` ran the complete commit gates, cleared the
-  CodeRabbit reviews (the final review reports zero findings), pushed the
-  branch, and opened draft PR #144. CI observation, assessments, readiness, and
-  the authorized merge are lifecycle actions outside the plan's implementation
-  scope.
+  CodeRabbit reviews, pushed the branch, opened draft PR #144, observed green
+  CI, and marked the PR ready for the authorized merge lifecycle. The merge
+  itself remains the lifecycle action.
 - [x] (2026-12-04) The final complete gate run passed: format, lint, typecheck,
   test, Markdown, spelling, provenance, nixie, workflow contracts, Makefile
   validation, and dependency audit.
@@ -447,12 +446,14 @@ invocation, input, or output failure.
   is reported.
 - Obligation: `INV-absent-option` and `L-extractor`.
   Method: named unit tests and a `proptest` property driving `Cli::command()`
-  and `ParseArgs::extract_user_provided` over arbitrary paths and optional
-  stdin names. Rationale: this isolates the exact third-party contract the
-  project relies on. Artefact: new `#[cfg(test)]` module in
-  `src/adapters/cli.rs`. Evidence: `cargo nextest run -E 'test(cli::tests)'`
-  (or the equivalent `cargo test --lib cli::tests`). Non-vacuity: the test must
-  fail if the extractor starts including absent options or drops explicit ones.
+  and `ParseArgs::extract_user_provided` over generated 1-64 character ASCII
+  paths and optional stdin names from the safe alphabet `[A-Za-z0-9_./-]`, with
+  the first character constrained to `[A-Za-z0-9_./]` so it cannot be read as a
+  flag. Rationale: this isolates the exact third-party contract the project
+  relies on. Artefact: new `#[cfg(test)]` module in `src/adapters/cli.rs`.
+  Evidence: `cargo nextest run -E 'test(cli::tests)'` (or the equivalent
+  `cargo test --lib cli::tests`). Non-vacuity: the test must fail if the
+  extractor starts including absent options or drops explicit ones.
 - Obligation: `INV-contract`.
   Method: existing schema, snapshot, behavioural, and process suites.
   Rationale: these are the repository's specified contract boundaries. Artefact:
