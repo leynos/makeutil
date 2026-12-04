@@ -148,6 +148,16 @@ do not enable its JSON integration implicitly. The direct `serde_json`
 dependency remains the report serialization implementation and is not a
 substitute for forwarding the OrthoConfig feature.
 
+The pinned OrthoConfig requirement is 0.12.0. The CLI uses Clap parsing and
+`CliValueExtractor::extract_user_provided` only; it does not call a derived
+loader, discovery, profiles, localization, or metadata generation. Keep it that
+way unless a feature needs those layers. `stdin_filename` keeps
+`cli_default_as_absent` even though it has no Clap default: that attribute is
+what makes the derive implement the extractor, and the absent option is pruned
+from the extracted object. See
+[the v0.12.0 migration applicability record](ortho-config-migration-applicability.md)
+before adopting another upstream capability.
+
 ## Fetching dependencies before tests
 
 The footprint contract starts its own `cargo`, and so can the coverage run.
