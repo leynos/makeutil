@@ -115,6 +115,10 @@ editing an imported file.
   reader who copies the block sees a stray `#` line. The visible body is the
   same code without that line; place it in a function that returns
   `Result<(), clap::Error>`.
+- The v0.9.0 guide's dependency example writes an inline `ortho_config` table
+  across several lines. TOML 1.0 does not allow newlines inside an inline
+  table, so write the entry on one line or use a `[dependencies.ortho_config]`
+  table.
 
 ## Relative-link mappings
 
