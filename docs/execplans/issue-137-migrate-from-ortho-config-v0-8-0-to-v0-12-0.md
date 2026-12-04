@@ -149,19 +149,22 @@ updates.
   exhausted.
 - [x] (2026-12-04) `EP-M2` bumped `ortho_config` to 0.12.0 and regenerated the
   lockfile with a targeted update; inverse trees and feature sets are verified.
-  The locked graph typechecks and lints on the pinned compiler; the test gate
-  is running.
+  The locked graph passed typecheck, lint, and the full 455-test baseline
+  inventory on the pinned compiler.
 - [x] (2026-12-04) CodeRabbit exhausted its included review quota during the
   documentation rounds. A randomized 54-minute `vsleep` completed, and the
   usage report shows 9 of 10 reviews remaining for the next milestone.
 - [x] (2026-12-04) `EP-M3` added three extractor unit tests and two process
   tests. The focused unit run passed 3/3, the process run passed 2/2, and a
   deliberate expectation mutation failed for the intended reason. The full
-  suite is running.
+  suite passed 460/460 with no skips, and the doctest step passed 3 with 1
+  ignored.
 - [x] (2026-12-04) `EP-M4` recorded the migration-guide applicability and
   updated the developer guide with the pinned requirement and extraction rule.
 - [ ] `EP-M5` Run the complete commit gates, request CodeRabbit review, clear
   findings, push, open the draft PR, and babysit it to equilibrium and merge.
+  The milestone CodeRabbit review for the dependency and regression-test
+  commits completed with zero findings.
 
 ## Surprises & discoveries
 
@@ -578,6 +581,20 @@ no-default: makeutil (toml feature) -> ortho_config/toml
 The locked graph typechecks on the pinned compiler with
 `cargo check --all-targets --all-features`; the migrated run finished in 15 min
 17 s after the queue admitted it.
+
+Migrated gate evidence:
+
+| Gate                                | Result                                                               | Log                                    |
+| ----------------------------------- | -------------------------------------------------------------------- | -------------------------------------- |
+| `make typecheck`                    | pass, 15 min 17 s                                                    | `/tmp/m2-typecheck-issue-137.out`      |
+| `make lint`                         | pass, 5 min 24 s after admission                                     | `/tmp/m2-lint-r2-issue-137.out`        |
+| `make test` (upgrade alone)         | 455/455 passed, 0 skipped, 19 binaries; doctests 3 passed, 1 ignored | `/tmp/m2-test-issue-137.out`           |
+| focused extractor tests             | 3/3 passed                                                           | `/tmp/m3-unit-tests-r2-issue-137.out`  |
+| focused process tests               | 2/2 passed                                                           | `/tmp/m3-e2e-tests-issue-137.out`      |
+| mutation check                      | failed for the intended reason (`Makefile` vs `mutated`)             | `/tmp/m3-mutation-check-issue-137.out` |
+| `make test` (with regression tests) | 460/460 passed, 0 skipped, 19 binaries; doctests 3 passed, 1 ignored | `/tmp/m3-test-issue-137.out`           |
+
+_Table 2: Migrated gate evidence._
 
 ## Interfaces and dependencies
 
