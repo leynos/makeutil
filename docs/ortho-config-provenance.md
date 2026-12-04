@@ -28,7 +28,9 @@ _Table 1: Imported files and their verified digests._
 Verify a destination with:
 
 ```shell
-sha256sum docs/ortho-config-users-guide.md docs/ortho-config-v0-*-migration-guide.md
+sha256sum docs/ortho-config-users-guide.md \
+  docs/v0-9-0-migration-guide.md docs/v0-10-0-migration-guide.md \
+  docs/v0-11-0-migration-guide.md docs/v0-12-0-migration-guide.md
 ```
 
 ## Retained historical guide
@@ -71,6 +73,10 @@ editing an imported file.
   v0.9.0 migration guide records it as proposed future work, and the v0.12.0
   release introduces it for derived loaders. Read the historical statement as
   forward-looking.
+- The imported guides link to upstream `adrs/` documents that this repository
+  does not import, including ADR-0029 on Windows path shapes. Read those links
+  as references to the upstream repository at the tagged commit; Table 2
+  records the resolution.
 
 ## Relative-link mappings
 

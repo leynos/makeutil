@@ -461,7 +461,7 @@ Working directory: repository root.
 ```plaintext
 EP-M0: make check-fmt; make lint; make typecheck; make test; make markdownlint;
        make nixie; make test-workflow-contracts; make validate-makefile
-EP-M1: sha256sum docs/ortho-config-*.md; make check-fmt; make markdownlint;
+EP-M1: sha256sum the five imported destinations; make check-fmt; make markdownlint;
        make spelling; make provenance
 EP-M2: cargo update -p ortho_config --precise 0.12.0;
        cargo tree -i ortho_config@0.12.0; cargo tree -i ortho_config_macros@0.12.0;

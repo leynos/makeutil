@@ -6,7 +6,9 @@ facts with `makeutil`.
 > **Arriving from imported OrthoConfig documentation?** OrthoConfig's imported
 > guides keep the upstream relative link `users-guide.md`, which lands here.
 > The guide they mean is
-> [the OrthoConfig user's guide](ortho-config-users-guide.md).
+> [the OrthoConfig user's guide](ortho-config-users-guide.md). Keep any link
+> fragment: for example, `#switch-between-named-profiles` becomes
+> `ortho-config-users-guide.md#switch-between-named-profiles`.
 
 Integrations upgrading from the greeting scaffold should follow the
 [version 0.1.0 migration guide](v0-1-0-migration-guide.md). Integrations
