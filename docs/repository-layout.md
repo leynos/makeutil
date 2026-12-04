@@ -34,10 +34,10 @@ compact and omits build output such as `target/`.
 │   ├── ortho-config-provenance.md
 │   ├── ortho-config-users-guide.md
 │   ├── ortho-config-v0-8-0-users-guide.md
-│   ├── ortho-config-v0-9-0-migration-guide.md
-│   ├── ortho-config-v0-10-0-migration-guide.md
-│   ├── ortho-config-v0-11-0-migration-guide.md
-│   ├── ortho-config-v0-12-0-migration-guide.md
+│   ├── v0-9-0-migration-guide.md
+│   ├── v0-10-0-migration-guide.md
+│   ├── v0-11-0-migration-guide.md
+│   ├── v0-12-0-migration-guide.md
 │   ├── polonius.md
 │   ├── repository-layout.md
 │   ├── terms-of-reference.md
@@ -106,11 +106,10 @@ compact and omits build output such as `target/`.
   command-line and configuration library guidance used by the CLI adapter.
 - `docs/ortho-config-v0-8-0-users-guide.md`: Retains the earlier v0.8.0-era
   import as historical documentation.
-- `docs/ortho-config-v0-9-0-migration-guide.md`,
-  `docs/ortho-config-v0-10-0-migration-guide.md`,
-  `docs/ortho-config-v0-11-0-migration-guide.md`, and
-  `docs/ortho-config-v0-12-0-migration-guide.md`: Import the upstream release
-  migration guides.
+- `docs/v0-9-0-migration-guide.md`,
+  `docs/v0-10-0-migration-guide.md`, `docs/v0-11-0-migration-guide.md`, and
+  `docs/v0-12-0-migration-guide.md`: Import the upstream release migration
+  guides.
 - `docs/ortho-config-provenance.md`: Records imported sources, verified
   SHA-256 digests, retained history, and relative-link mappings.
 - `docs/ortho-config-migration-applicability.md`: Records how each upstream

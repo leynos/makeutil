@@ -63,10 +63,10 @@ set.
   - [OrthoConfig user's guide](ortho-config-users-guide.md) documents the
     configuration and command-line derivation library used by the CLI adapter,
     imported from OrthoConfig v0.12.0.
-  - [v0.9.0 migration guide](ortho-config-v0-9-0-migration-guide.md),
-    [v0.10.0 migration guide](ortho-config-v0-10-0-migration-guide.md),
-    [v0.11.0 migration guide](ortho-config-v0-11-0-migration-guide.md), and
-    [v0.12.0 migration guide](ortho-config-v0-12-0-migration-guide.md) record
+  - [v0.9.0 migration guide](v0-9-0-migration-guide.md),
+    [v0.10.0 migration guide](v0-10-0-migration-guide.md),
+    [v0.11.0 migration guide](v0-11-0-migration-guide.md), and
+    [v0.12.0 migration guide](v0-12-0-migration-guide.md) record
     the upstream changes reviewed for the upgrade.
   - [Migration applicability](ortho-config-migration-applicability.md) records
     which upstream migration sections apply to `makeutil` and why.

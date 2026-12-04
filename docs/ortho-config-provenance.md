@@ -15,13 +15,13 @@ update this record instead.
 - Verification: every destination file matched the SHA-256 digest published
   for the tagged commit before it was committed.
 
-| Upstream source                   | Local destination                              | SHA-256                                                            |
-| --------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------ |
-| `docs/users-guide.md`             | `docs/ortho-config-users-guide.md`             | `cf9bfb6f8d1b51a6153cca43d1c3b11d1ce9078a62e1163e7d889772bd5e7eaf` |
-| `docs/v0-9-0-migration-guide.md`  | `docs/ortho-config-v0-9-0-migration-guide.md`  | `c174c424f91c055201d6a8ec644b0a3b2c7aa681ffbd052d9d6152d78eb2f49d` |
-| `docs/v0-10-0-migration-guide.md` | `docs/ortho-config-v0-10-0-migration-guide.md` | `b5331aa6cfcc07b3dcd188c620db98d0a1a1f13b0c8ef96d88913d701bca25bf` |
-| `docs/v0-11-0-migration-guide.md` | `docs/ortho-config-v0-11-0-migration-guide.md` | `b19d19d05c644829585e5e78f7972d7d68487ff35501695890ea4fddad5f98da` |
-| `docs/v0-12-0-migration-guide.md` | `docs/ortho-config-v0-12-0-migration-guide.md` | `1df1d8a62835f0208af65ea88121fb4c6a8a2c174bfe1e8a679077a9d77447e1` |
+| Upstream source                   | Local destination                  | SHA-256                                                            |
+| --------------------------------- | ---------------------------------- | ------------------------------------------------------------------ |
+| `docs/users-guide.md`             | `docs/ortho-config-users-guide.md` | `cf9bfb6f8d1b51a6153cca43d1c3b11d1ce9078a62e1163e7d889772bd5e7eaf` |
+| `docs/v0-9-0-migration-guide.md`  | `docs/v0-9-0-migration-guide.md`   | `c174c424f91c055201d6a8ec644b0a3b2c7aa681ffbd052d9d6152d78eb2f49d` |
+| `docs/v0-10-0-migration-guide.md` | `docs/v0-10-0-migration-guide.md`  | `b5331aa6cfcc07b3dcd188c620db98d0a1a1f13b0c8ef96d88913d701bca25bf` |
+| `docs/v0-11-0-migration-guide.md` | `docs/v0-11-0-migration-guide.md`  | `b19d19d05c644829585e5e78f7972d7d68487ff35501695890ea4fddad5f98da` |
+| `docs/v0-12-0-migration-guide.md` | `docs/v0-12-0-migration-guide.md`  | `1df1d8a62835f0208af65ea88121fb4c6a8a2c174bfe1e8a679077a9d77447e1` |
 
 _Table 1: Imported files and their verified digests._
 
@@ -49,6 +49,11 @@ editing an imported file.
   a new provider. The upstream v0.8.0 manifest and source already used both, so
   read the section as describing the exposed provider rather than a dependency
   that first appeared in v0.9.0.
+- Section 3 of the v0.9.0 guide also presents YAML 1.2 booleans and
+  duplicate-key rejection as new. The published v0.8.0 source sets
+  `strict_booleans: true`, and serde-saphyr 0.0.6 defaults duplicate keys to an
+  error, so the historical v0.8.0 guide matches its implementation. The v0.9.0
+  section overstates the behavioural change.
 - The localization example in the historical v0.8.0 guide calls the consuming
   `Command::try_get_matches` and then borrows the same `command` in its error
   handler. Use `try_get_matches_mut` so the command remains available.
@@ -74,21 +79,21 @@ below records where those links land. Anchors are preserved verbatim, so an
 anchor written in an imported file can be appended to the local destination in
 this table.
 
-| Link target as written       | Local destination or resolution                       |
-| ---------------------------- | ----------------------------------------------------- |
-| `users-guide.md`             | `docs/ortho-config-users-guide.md`                    |
-| `v0-9-0-migration-guide.md`  | `docs/ortho-config-v0-9-0-migration-guide.md`         |
-| `v0-10-0-migration-guide.md` | `docs/ortho-config-v0-10-0-migration-guide.md`        |
-| `v0-11-0-migration-guide.md` | `docs/ortho-config-v0-11-0-migration-guide.md`        |
-| `v0-12-0-migration-guide.md` | `docs/ortho-config-v0-12-0-migration-guide.md`        |
-| `../CHANGELOG.md`            | Upstream `CHANGELOG.md` at the tagged commit          |
-| `../README.md`               | Upstream `README.md` at the tagged commit             |
-| `../examples/hello_world/`   | Upstream `examples/hello_world/` at the tagged commit |
-| `../ortho_l10n/README.md`    | Upstream `ortho_l10n/README.md` at the tagged commit  |
-| `adrs/...`                   | Upstream `docs/adrs/` at the tagged commit            |
-| `cargo-orthohelp-*.md`       | Upstream `docs/` at the tagged commit                 |
-| `developers-guide.md`        | Upstream `docs/developers-guide.md`, not this         |
-|                              | repository's developer guide                          |
+| Link target as written       | Local destination or resolution                                                             |
+| ---------------------------- | ------------------------------------------------------------------------------------------- |
+| `users-guide.md`             | `docs/users-guide.md` navigation note directs readers to `docs/ortho-config-users-guide.md` |
+| `v0-9-0-migration-guide.md`  | `docs/v0-9-0-migration-guide.md`                                                            |
+| `v0-10-0-migration-guide.md` | `docs/v0-10-0-migration-guide.md`                                                           |
+| `v0-11-0-migration-guide.md` | `docs/v0-11-0-migration-guide.md`                                                           |
+| `v0-12-0-migration-guide.md` | `docs/v0-12-0-migration-guide.md`                                                           |
+| `../CHANGELOG.md`            | Upstream `CHANGELOG.md` at the tagged commit                                                |
+| `../README.md`               | Upstream `README.md` at the tagged commit                                                   |
+| `../examples/hello_world/`   | Upstream `examples/hello_world/` at the tagged commit                                       |
+| `../ortho_l10n/README.md`    | Upstream `ortho_l10n/README.md` at the tagged commit                                        |
+| `adrs/...`                   | Upstream `docs/adrs/` at the tagged commit                                                  |
+| `cargo-orthohelp-*.md`       | Upstream `docs/` at the tagged commit                                                       |
+| `developers-guide.md`        | Upstream `docs/developers-guide.md`, not this                                               |
+|                              | repository's developer guide                                                                |
 
 _Table 2: Relative-link resolution for imported documents._
 

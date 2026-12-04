@@ -404,7 +404,7 @@ identity, per-gate results, test counts, skips, and known host limitations.
 `EP-M1` Documentation import. Rename `docs/ortho-config-users-guide.md` to
 `docs/ortho-config-v0-8-0-users-guide.md`, copy the five verified upstream
 files into `docs/` as `docs/ortho-config-users-guide.md` and
-`docs/ortho-config-v0-{9,10,11,12}-0-migration-guide.md`, add
+`docs/v0-{9,10,11,12}-0-migration-guide.md`, add
 `docs/ortho-config-provenance.md` and
 `docs/ortho-config-migration-applicability.md`, and update `docs/contents.md`,
 `docs/repository-layout.md`, and the `provenance` target's verbatim-upstream

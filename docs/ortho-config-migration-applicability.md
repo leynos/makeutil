@@ -3,10 +3,9 @@
 This document records how each section of the OrthoConfig migration guides
 applies to `makeutil`. It supports the upgrade from OrthoConfig v0.8.0 to
 v0.12.0 and is the durable record of the behavioural review. The imported
-guides themselves are at `docs/ortho-config-v0-9-0-migration-guide.md`,
-`docs/ortho-config-v0-10-0-migration-guide.md`,
-`docs/ortho-config-v0-11-0-migration-guide.md`, and
-`docs/ortho-config-v0-12-0-migration-guide.md`.
+guides themselves are at `docs/v0-9-0-migration-guide.md`,
+`docs/v0-10-0-migration-guide.md`, `docs/v0-11-0-migration-guide.md`, and
+`docs/v0-12-0-migration-guide.md`.
 
 Dispositions mean:
 
