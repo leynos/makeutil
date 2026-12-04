@@ -561,22 +561,31 @@ clean at the start; the shared stash is not used.
 Compiler: `rustc 1.101.0-nightly (249c1e4e3 2026-11-05)`. Cargo:
 `cargo 1.101.0-nightly (3c747ea3e 2026-11-03)`.
 
-| Gate                           | Result           | Log                                     |
-| ------------------------------ | ---------------- | --------------------------------------- |
-| `make check-fmt`               | pass, 2 s        | `/tmp/baseline-check-fmt-issue-137.out` |
-| `make lint`                    | pass, 835 s      | `/tmp/baseline-lint-issue-137.out`      |
-| `make typecheck`               | pass, 936 s      | `/tmp/baseline-typecheck-issue-137.out` |
-| `make audit`                   | pass, 4 warnings | `/tmp/baseline-audit-issue-137.out`     |
-| `make test`                    | pending          | `/tmp/baseline-test-issue-137.out`      |
-| `make markdownlint`            | pending          | pending                                 |
-| `make nixie`                   | pending          | pending                                 |
-| `make test-workflow-contracts` | pending          | pending                                 |
-| `make validate-makefile`       | pending          | pending                                 |
+| Gate                           | Result           | Log                                                   |
+| ------------------------------ | ---------------- | ----------------------------------------------------- |
+| `make check-fmt`               | pass, 2 s        | `/tmp/baseline-check-fmt-issue-137.out`               |
+| `make lint`                    | pass, 835 s      | `/tmp/baseline-lint-issue-137.out`                    |
+| `make typecheck`               | pass, 936 s      | `/tmp/baseline-typecheck-issue-137.out`               |
+| `make audit`                   | pass, 4 warnings | `/tmp/baseline-audit-issue-137.out`                   |
+| `make test`                    | pass, 615 s      | `/tmp/baseline-test-issue-137.out`                    |
+| `make markdownlint`            | pass, 5 s        | `/tmp/baseline-markdownlint-issue-137.out`            |
+| `make nixie`                   | pass, 1 s        | `/tmp/baseline-nixie-issue-137.out`                   |
+| `make test-workflow-contracts` | pass, 3 s        | `/tmp/baseline-test-workflow-contracts-issue-137.out` |
+| `make validate-makefile`       | pass, 0 s        | `/tmp/baseline-validate-makefile-issue-137.out`       |
 
 _Table 1: Baseline gate evidence._
 
 The audit warnings are advisory (unsound or yanked notices for transitive
 crates); the audit exits zero in the repository's configured mode.
+
+The test inventory is 455 tests across 19 binaries, all passing, with no skips.
+The doctest step reports 3 passed and 1 ignored. `make lint` reports
+interrogate at 49/49 and 100.0%, and `make typecheck` emits a Cargo warning that
+`package.homepage` is redundant with `package.repository`, which is outside
+this change. The documentation gates in the baseline run executed after the
+documentation import commits landed, so they validate the imported set rather
+than `ce60a37`; the Rust inputs are identical, so the code gates remain valid
+baseline evidence.
 
 ### Migrated dependency graph
 
@@ -632,4 +641,8 @@ _Table 2: Migrated gate evidence._
 ## Revision note
 
 - 2026-12-04: initial draft based on the issue, the pinned upstream release,
-  and repository reconnaissance. Baseline evidence pending.
+  and repository reconnaissance.
+- 2026-12-04: recorded the eight-gate baseline, the migrated dependency graph,
+  the feature evidence, the 460-test inventory, the focused-test and mutation
+  evidence, the documentation import corrections, and the revised file
+  tolerance; prepared the plan for delivery.
