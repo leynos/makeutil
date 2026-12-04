@@ -447,7 +447,8 @@ to equilibrium and merge.
   Recovery: restore `Cargo.toml` and `Cargo.lock` from `HEAD`.
 - `EP-M3` regression coverage. Acceptance: focused tests fail against a
   deliberately wrong expectation (red) and pass with the correct one (green),
-  then the wider suite passes. Recovery: revert the test commit.
+  every baseline test still passes, and the added cases are recorded separately
+  from the baseline count. Recovery: revert the test commit.
 - `EP-M4` applicability and guide updates. Acceptance: documentation gates pass
   and every guide section has a recorded disposition.
 - `EP-M5` delivery. Acceptance: all local gates and CI pass; CodeRabbit has no
