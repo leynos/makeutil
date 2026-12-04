@@ -369,7 +369,7 @@ REQ-provenance   -> EP-M1 -> docs/ortho-config-provenance.md
 REQ-applicability-> EP-M4 -> docs/ortho-config-migration-applicability.md
 REQ-gates        -> EP-M5 -> make all / make markdownlint / make nixie
 GAP-baseline     -> EP-M0 -> baseline gate log summary
-GAP-evidence     -> EP-M3 -> tests::cli::explicit_extraction_* 
+GAP-evidence     -> EP-M3 -> cli::tests::* / cli_ambient_sources::*
 ```
 
 ## Verification plan
@@ -444,9 +444,10 @@ invocation, input, or output failure.
   Method: existing schema, snapshot, behavioural, and process suites.
   Rationale: these are the repository's specified contract boundaries. Artefact:
   `tests/report_schema.rs`, `tests/snapshots/*.snap`, `tests/parse_bdd.rs`,
-  `tests/cli_ambient_sources.rs`. Evidence: `make test` passes with the same
-  counts as the baseline. Non-vacuity: snapshot and schema assertions compare
-  concrete expected documents, not derived duplicates.
+  `tests/cli_ambient_sources.rs`. Evidence: `make test` passes; all baseline
+  tests still pass, and the added cases raise the count as recorded.
+  Non-vacuity: snapshot and schema assertions compare concrete expected
+  documents, not derived duplicates.
 
 ### Formal verification decision
 
