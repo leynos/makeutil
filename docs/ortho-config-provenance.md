@@ -7,7 +7,7 @@ update this record instead.
 
 ## Imported release
 
-- Upstream repository: <https://github.com/leynos/ortho-config>
+- Upstream repository: `ortho-config` in the `leynos` GitHub organization
 - Annotated tag: `v0.12.0`
 - Tag object: `33317381aeab22b4639aa1733658b1c23e2baa2a`
 - Tagged commit: `00d273c3bf3fa0b8009195c67be354df907c4a41`
@@ -38,6 +38,24 @@ v0.8.0-era implementation. It is retained unchanged for history and is
 superseded by `docs/ortho-config-users-guide.md`. Its upstream links continue
 to point at the upstream repository; do not treat them as current makeutil
 guidance.
+
+## Corrections to imported text
+
+The imports preserve upstream bytes, including statements that later inspection
+showed to be inaccurate or inconsistent. Record corrections here rather than
+editing an imported file.
+
+- The v0.9.0 migration guide describes `SaphyrYaml` backed by `serde-saphyr` as
+  a new provider. The upstream v0.8.0 manifest and source already used both, so
+  read the section as describing the exposed provider rather than a dependency
+  that first appeared in v0.9.0.
+- The localization example in the historical v0.8.0 guide calls the consuming
+  `Command::try_get_matches` and then borrows the same `command` in its error
+  handler. Use `try_get_matches_mut` so the command remains available.
+- The historical `GreetArgs` example combines `default_value = "!"` with
+  `cli_default_as_absent`, while the same guide states that `default_value`
+  inference is unsupported. Prefer the `default_value_t` form shown later in
+  that guide, or supply an explicit `#[ortho_config(default = ...)]`.
 
 ## Relative-link mappings
 

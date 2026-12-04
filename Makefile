@@ -146,19 +146,30 @@ spelling: ## Enforce en-GB-oxendict spelling in Markdown prose
 
 # Imported upstream guides are copied byte for byte, so their prose and links
 # describe the upstream repository and cannot be rewritten to satisfy either
-# check. Keep the exemption scoped to that documentation set.
+# check. Keep the exemption to those files only; repository-owned provenance
+# and applicability documents remain subject to both checks.
 provenance: ## Reject non-reproducible operational provenance
 	@status=0; \
 	git grep -n -i -E \
 		'Concordat|/data/|pg-embed|Parabellum|compatibility audit|external consumer environment|subprocess trial|independent validation' \
 		-- ':(exclude)Makefile' \
-		':(exclude)docs/ortho-config-*.md' || status=$$?; \
+		':(exclude)docs/ortho-config-users-guide.md' \
+		':(exclude)docs/ortho-config-v0-8-0-users-guide.md' \
+		':(exclude)docs/ortho-config-v0-9-0-migration-guide.md' \
+		':(exclude)docs/ortho-config-v0-10-0-migration-guide.md' \
+		':(exclude)docs/ortho-config-v0-11-0-migration-guide.md' \
+		':(exclude)docs/ortho-config-v0-12-0-migration-guide.md' || status=$$?; \
 	case $$status in 0) exit 1 ;; 1) ;; *) exit $$status ;; esac
 	@status=0; \
 	git grep -n -i -P 'leynos/(?![\w.-]+/\.github/actions/[\w.-]+@)' \
 		-- '*.md' '*.rs' '*.py' '*.toml' \
 		':(exclude)Cargo.toml' \
-		':(exclude)docs/ortho-config-*.md' \
+		':(exclude)docs/ortho-config-users-guide.md' \
+		':(exclude)docs/ortho-config-v0-8-0-users-guide.md' \
+		':(exclude)docs/ortho-config-v0-9-0-migration-guide.md' \
+		':(exclude)docs/ortho-config-v0-10-0-migration-guide.md' \
+		':(exclude)docs/ortho-config-v0-11-0-migration-guide.md' \
+		':(exclude)docs/ortho-config-v0-12-0-migration-guide.md' \
 		':(exclude)docs/rstest-bdd-users-guide.md' \
 		':(exclude).github/cv005.toml' \
 		':(exclude)tests/workflow_contracts/cv005_wiring_test.py' || status=$$?; \

@@ -174,6 +174,16 @@ updates.
   `/tmp/baseline-lint-issue-137.out`. Impact: both are pre-existing host or
   toolchain conditions; the lint gate still exits zero and the footprint
   contract still reads the native key, so neither is caused by this migration.
+- Observation: the milestone CodeRabbit review raised six minor findings: a
+  broader-than-needed provenance exemption, a not-yet-created applicability
+  document linked from the index, two historical-guide examples that do not
+  compile or contradict their own guidance, an upstream YAML-provider statement
+  that predates v0.9.0, and imported `users-guide.md` links that land on
+  makeutil's own guide. Evidence: `/tmp/coderabbit-m1-issue-137.out`. Impact:
+  the exemption is now an explicit six-file list, the applicability document
+  ships with the import, corrections are recorded outside the byte-for-byte
+  files, and makeutil's user guide carries a short navigation note. No imported
+  byte changed.
 - Observation: the shared compile queue makes a cold gate take 14 to 16
   minutes; a build that reports waiting for a compile slot is queued, not
   failed. Evidence: `build-limits-status` and the baseline logs. Impact: allow
@@ -395,10 +405,12 @@ identity, per-gate results, test counts, skips, and known host limitations.
 `docs/ortho-config-v0-8-0-users-guide.md`, copy the five verified upstream
 files into `docs/` as `docs/ortho-config-users-guide.md` and
 `docs/ortho-config-v0-{9,10,11,12}-0-migration-guide.md`, add
-`docs/ortho-config-provenance.md`, and update `docs/contents.md`,
+`docs/ortho-config-provenance.md` and
+`docs/ortho-config-migration-applicability.md`, and update `docs/contents.md`,
 `docs/repository-layout.md`, and the `provenance` target's verbatim-upstream
-exemptions in `Makefile`. Re-run formatting, Markdown lint, spelling, and
-provenance, and re-verify every imported digest.
+exemptions in `Makefile`. List the six imported files explicitly; do not exempt
+repository-owned provenance or applicability documents. Re-run formatting,
+Markdown lint, spelling, and provenance, and re-verify every imported digest.
 
 `EP-M2` Dependency update. Change the `ortho_config` requirement in
 `Cargo.toml` to version `0.12.0` with `default-features = false` and

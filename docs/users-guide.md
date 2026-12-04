@@ -3,6 +3,11 @@
 This guide explains how to parse one GNU Makefile into source-faithful JSON
 facts with `makeutil`.
 
+> **Arriving from imported OrthoConfig documentation?** OrthoConfig's imported
+> guides keep the upstream relative link `users-guide.md`, which lands here.
+> The guide they mean is
+> [the OrthoConfig user's guide](ortho-config-users-guide.md).
+
 Integrations upgrading from the greeting scaffold should follow the
 [version 0.1.0 migration guide](v0-1-0-migration-guide.md). Integrations
 upgrading from 0.1.0 should read the
