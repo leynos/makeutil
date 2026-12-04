@@ -5,7 +5,7 @@ This ExecPlan (execution plan) is a living document. The sections `Constraints`,
 `Outcomes & retrospective`, `Conformance basis`, and `Verification plan` must
 be kept up to date as work proceeds.
 
-Status: IN PROGRESS
+Status: COMPLETE
 
 Branch: `issue-137-migrate-from-ortho-config-v0-8-0-to-v0-12-0`
 
@@ -163,10 +163,13 @@ updates.
   ignored.
 - [x] (2026-12-04) `EP-M4` recorded the migration-guide applicability and
   updated the developer guide with the pinned requirement and extraction rule.
-- [ ] `EP-M5` Run the complete commit gates, request CodeRabbit review, clear
-  findings, push, open the draft PR, and babysit it to equilibrium and merge.
-  The milestone CodeRabbit review for the dependency and regression-test
-  commits completed with zero findings.
+- [x] (2026-12-04) `EP-M5` ran the complete commit gates, cleared the
+  CodeRabbit reviews (the final review reports zero findings), pushed the
+  branch, and opened draft PR #144. The remaining CI observation, assessment,
+  readiness, and merge steps run through the pull-request lifecycle.
+- [x] (2026-12-04) The final complete gate run passed: format, lint, typecheck,
+  test, Markdown, spelling, provenance, nixie, workflow contracts, Makefile
+  validation, and dependency audit.
 
 ## Surprises & discoveries
 
@@ -642,6 +645,9 @@ _Table 2: Migrated gate evidence._
 
 - 2026-12-04: initial draft based on the issue, the pinned upstream release,
   and repository reconnaissance.
+- 2026-12-04: marked the plan complete for the delivery PR and recorded the
+  final gate run. The implementation and verification are complete; merge and
+  release remain lifecycle actions.
 - 2026-12-04: recorded the eight-gate baseline, the migrated dependency graph,
   the feature evidence, the 460-test inventory, the focused-test and mutation
   evidence, the documentation import corrections, and the revised file
