@@ -3,6 +3,12 @@
 This guide explains the contributor workflow and internal conventions for
 makeutil.
 
+> **Arriving from imported OrthoConfig documentation?** OrthoConfig's imported
+> guides keep the upstream relative link `developers-guide.md`, which lands
+> here. The guide they mean is the
+> [upstream OrthoConfig developer's guide][upstream-full-guide]; the route
+> sections at the end redirect the two fragment links.
+
 The normative architecture is in [the design](design.md), with the accepted
 slice boundary in [ADR-0001](adrs/adr-0001-single-file-gnu-make-parse.md) and
 paths described by [the repository layout](repository-layout.md).
@@ -513,5 +519,6 @@ OrthoConfig repository.
 Read the upstream [manual requirement-schema contract][upstream-schema] in the
 OrthoConfig repository.
 
+[upstream-full-guide]: https://github.com/leynos/ortho-config/blob/00d273c3bf3fa0b8009195c67be354df907c4a41/docs/developers-guide.md
 [upstream-build]: https://github.com/leynos/ortho-config/blob/00d273c3bf3fa0b8009195c67be354df907c4a41/docs/developers-guide.md#development-build-standard
 [upstream-schema]: https://github.com/leynos/ortho-config/blob/00d273c3bf3fa0b8009195c67be354df907c4a41/docs/developers-guide.md#the-manual-requirement-schema-contract
