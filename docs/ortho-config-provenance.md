@@ -56,6 +56,16 @@ editing an imported file.
   `cli_default_as_absent`, while the same guide states that `default_value`
   inference is unsupported. Prefer the `default_value_t` form shown later in
   that guide, or supply an explicit `#[ortho_config(default = ...)]`.
+- The historical subcommand example derives
+  `ortho_config_macros::SelectedSubcommandMerge`, but the guide's installation
+  section does not declare `ortho_config_macros`. The v0.8.0 `ortho_config`
+  crate re-exports the derive, so the example compiles with
+  `ortho_config::SelectedSubcommandMerge`.
+- The historical v0.8.0 guide says the crate returns
+  `OrthoError::MissingRequiredValues`. That variant is not part of v0.8.0; the
+  v0.9.0 migration guide records it as proposed future work, and the v0.12.0
+  release introduces it for derived loaders. Read the historical statement as
+  forward-looking.
 
 ## Relative-link mappings
 
