@@ -158,11 +158,12 @@ updates.
 - [x] (2026-12-04) CodeRabbit exhausted its included review quota during the
   documentation rounds. A randomized 54-minute `vsleep` completed, and the
   usage report shows 9 of 10 reviews remaining for the next milestone.
-- [x] (2026-12-04) `EP-M3` added three extractor unit tests and three process
-  tests. The focused unit run passed 3/3, the process run passed 3/3, and a
-  deliberate expectation mutation failed for the intended reason. The full
-  suite passed 461/461 with no skips, and the doctest step passed 3 with 1
-  ignored.
+- [x] (2026-12-04) `EP-M3` added three example-based extractor tests, one
+      extraction property test, and
+  three process tests. The focused unit run passed 4/4, the process run passed
+  3/3, and a deliberate expectation mutation failed for the intended reason.
+  The full suite passed 462/462 with no skips, and the doctest step passed 3
+  with 1 ignored.
 - [x] (2026-12-04) `EP-M4` recorded the migration-guide applicability and
   updated the developer guide with the pinned requirement and extraction rule.
 - [x] (2026-12-04) `EP-M5` ran the complete commit gates, cleared the
@@ -275,7 +276,7 @@ updates.
 The migration required one production manifest change and no application source
 change: the generated extraction body that the CLI relies on is identical
 between 0.8.0 and 0.12.0. The observable CLI and JSON contracts are unchanged,
-and the locked graph passes 461 tests with no skips plus the doctest suite.
+and the locked graph passes 462 tests with no skips plus the doctest suite.
 
 Lessons: a byte-for-byte documentation import needs an explicit link-routing
 plan when local filenames collide, and upstream guides can contain defects that
@@ -445,13 +446,13 @@ invocation, input, or output failure.
   case sets the same sources with explicit argv and asserts the explicit path
   is reported.
 - Obligation: `INV-absent-option` and `L-extractor`.
-  Method: named unit test driving `Cli::command()` and
-  `ParseArgs::extract_user_provided` with three argv shapes. Rationale: this
-  isolates the exact third-party contract the project relies on. Artefact: new
-  `#[cfg(test)]` module in `src/adapters/cli.rs`. Evidence:
-  `cargo nextest run -E 'test(cli::tests)'` (or the equivalent
-  `cargo test --lib cli::tests`). Non-vacuity: the test must fail if the
-  extractor starts including absent options or drops explicit ones.
+  Method: named unit tests and a `proptest` property driving `Cli::command()`
+  and `ParseArgs::extract_user_provided` over arbitrary paths and optional
+  stdin names. Rationale: this isolates the exact third-party contract the
+  project relies on. Artefact: new `#[cfg(test)]` module in
+  `src/adapters/cli.rs`. Evidence: `cargo nextest run -E 'test(cli::tests)'`
+  (or the equivalent `cargo test --lib cli::tests`). Non-vacuity: the test must
+  fail if the extractor starts including absent options or drops explicit ones.
 - Obligation: `INV-contract`.
   Method: existing schema, snapshot, behavioural, and process suites.
   Rationale: these are the repository's specified contract boundaries. Artefact:
@@ -559,15 +560,16 @@ Logs use `/tmp/<action>-makeutil-<branch>.out` with `set -o pipefail`.
 
 ## Validation and acceptance
 
-- `make all` passes with the same test inventory as baseline.
+- `make all` passes; every baseline test still passes, and the added cases
+  raise the inventory to 462 as recorded in the evidence table.
 - `cargo tree -i ortho_config@0.12.0` shows only `makeutil`; the inverse tree
   for `ortho_config_macros@0.12.0` shows only `ortho_config@0.12.0`.
 - `cargo tree -e features -p makeutil` shows the `toml` feature and, under the
   default build, `serde_json`; `--no-default-features` resolves without
   `ortho_config/serde_json`.
 - `tests/cli_ambient_sources.rs` passes, including the ambient-source cases.
-- The new unit test fails if extraction includes an absent option or omits an
-  explicit one.
+- The new unit and property tests fail if extraction includes an absent option
+  or omits an explicit one.
 - `make check-fmt`, `make lint`, `make typecheck`, `make test`,
   `make markdownlint`, `make nixie`, and `make test-workflow-contracts` pass.
 - Every imported document's SHA-256 matches the value recorded in
@@ -652,13 +654,13 @@ Migrated gate evidence:
 | focused extractor tests             | 3/3 passed                                                           | `/tmp/m3-unit-tests-r2-issue-137.out`   |
 | focused process tests               | 3/3 passed                                                           | `/tmp/fix2-ambient-tests-issue-137.out` |
 | mutation check                      | failed for the intended reason (`Makefile` vs `mutated`)             | `/tmp/m3-mutation-check-issue-137.out`  |
-| `make test` (with regression tests) | 461/461 passed, 0 skipped, 20 binaries; doctests 3 passed, 1 ignored | `/tmp/fix2-test-issue-137.out`          |
+| `make test` (with regression tests) | 462/462 passed, 0 skipped, 20 binaries; doctests 3 passed, 1 ignored | `/tmp/fix3-test-issue-137.out`          |
 
 _Table 2: Migrated gate evidence._
 
 File-size evidence: `tests/cli_e2e.rs` is 347 lines and
 `tests/cli_ambient_sources.rs` is 98 lines; `src/adapters/cli.rs` is 267 lines
-and `src/adapters/cli_tests.rs` is 50 lines. No code file changed by this
+and `src/adapters/cli_tests.rs` is 81 lines. No code file changed by this
 migration exceeds 400 lines. Two pre-existing files remain over the limit and
 are unchanged from the base: `tests/build_standard_contract.rs` (418 lines) and
 `tests/ci_step_env_contract.rs` (490 lines). Splitting them is separate,
@@ -719,6 +721,6 @@ Evidence: `/tmp/target-x86-musl-build-issue-137.out`,
   evidence exception, scoped `EP-M5` to a ready PR handed to the authorized
   merge lifecycle, and added locked builds for both musl release targets.
 - 2026-12-04: recorded the eight-gate baseline, the migrated dependency graph,
-  the feature evidence, the 461-test inventory, the focused-test and mutation
+  the feature evidence, the 462-test inventory, the focused-test and mutation
   evidence, the documentation import corrections, and the revised file
   tolerance; prepared the plan for delivery.
