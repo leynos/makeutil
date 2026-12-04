@@ -257,7 +257,17 @@ updates.
 
 ## Outcomes & retrospective
 
-`<fill at completion.>`
+The migration required one production manifest change and no application source
+change: the generated extraction body that the CLI relies on is identical
+between 0.8.0 and 0.12.0. The observable CLI and JSON contracts are unchanged,
+and the locked graph passes 460 tests with no skips plus the doctest suite.
+
+Lessons: a byte-for-byte documentation import needs an explicit link-routing
+plan when local filenames collide, and upstream guides can contain defects that
+must be recorded outside the imported bytes. The provenance and applicability
+records made those decisions reviewable without turning the upgrade into an
+application rewrite. The generated spelling policy was refreshed in a separate
+prerequisite PR so the migration diff stayed focused.
 
 ## Context and orientation
 
