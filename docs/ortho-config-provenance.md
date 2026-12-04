@@ -110,6 +110,12 @@ editing an imported file.
   }
   ```
 
+- The v0.9.0 migration guide's `LocalizedParse` example ends with the rustdoc
+  hidden line `# Ok::<(), clap::Error>(())` inside a plain Markdown fence, so a
+  reader who copies the block sees a stray `#` line. The visible body is the
+  same code without that line; place it in a function that returns
+  `Result<(), clap::Error>`.
+
 ## Relative-link mappings
 
 Imported files keep their upstream relative links byte for byte. The table
