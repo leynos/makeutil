@@ -262,6 +262,13 @@ updates.
   previously modified `tests/cli_e2e.rs`, so it does not raise the count. Net
   documentation lines remain below the 7,000-line budget. Date/Author:
   2026-12-04, implementation agent.
+- D6. Decision: accept the pre-existing 400-line violations in
+  `tests/build_standard_contract.rs` (418 lines) and
+  `tests/ci_step_env_contract.rs` (490 lines) as out of scope for this focused
+  migration. Rationale: both files are unchanged from the base, and splitting
+  them is unrelated refactoring that would enlarge this review diff; no code
+  file changed by the migration exceeds the limit. Date/Author: 2026-12-04,
+  implementation agent.
 
 ## Outcomes & retrospective
 
@@ -423,15 +430,18 @@ invocation, input, or output failure.
   the child process. Rationale: the promise belongs to the executable boundary.
   Domain: environment variables `MAKEUTIL_PARSE_PATH`,
   `MAKEUTIL_PARSE_STDIN_FILENAME`, and `MAKEUTIL_PARSE_CONFIG_PATH`; a valid
-  configuration file; explicit argv variants. Artefact:
-  `tests/cli_ambient_sources.rs`. Evidence: the baseline 455-test suite passed
-  on 0.8.0, and the new cases pass on 0.12.0. Exception: the new
+  configuration file; explicit argv variants. Artefacts: `tests/cli_e2e.rs` for
+  the all-ambient failure case, and `tests/cli_ambient_sources.rs` for the
+  stdin-only failure and explicit-wins cases. Evidence: the baseline 455-test
+  suite passed on 0.8.0, and the new cases pass on 0.12.0. Exception: the new
   characterization tests were authored after the dependency bump, so they were
   not run against the 0.8.0 graph; their subject is the production extractor
   path, whose generated body is identical between the releases. Non-vacuity:
-  the negative case sets every tempting ambient source and asserts failure; the
-  positive case sets the same sources while supplying explicit argv and asserts
-  the explicit path is the one reported.
+  `environment_and_config_cannot_supply_parse_arguments` sets all three ambient
+  variables and a configuration file with no path and asserts exit 2;
+  `stdin_filename_cannot_come_from_environment` sets the stdin variable and
+  asserts exit 2; the positive case sets the same sources with explicit argv
+  and asserts the explicit path is reported.
 - Obligation: `INV-absent-option` and `L-extractor`.
   Method: named unit test driving `Cli::command()` and
   `ParseArgs::extract_user_provided` with three argv shapes. Rationale: this
@@ -646,7 +656,12 @@ _Table 2: Migrated gate evidence._
 
 File-size evidence: `tests/cli_e2e.rs` is 347 lines and
 `tests/cli_ambient_sources.rs` is 73 lines; `src/adapters/cli.rs` is 267 lines
-and `src/adapters/cli_tests.rs` is 50 lines. No code file exceeds 400 lines.
+and `src/adapters/cli_tests.rs` is 50 lines. No code file changed by this
+migration exceeds 400 lines. Two pre-existing files remain over the limit and
+are unchanged from the base: `tests/build_standard_contract.rs` (418 lines) and
+`tests/ci_step_env_contract.rs` (490 lines). Splitting them is separate,
+out-of-scope work; this focused migration records them as an accepted
+pre-existing exception.
 
 ### Release target evidence
 
@@ -654,10 +669,10 @@ The release workflow builds static musl binaries and smoke-tests them with the
 parse oracle in `.github/workflows/release.yml`. The same locked builds were
 run locally on the pinned toolchain without publishing:
 
-| Target                       | Build             | Smoke or format check                                                                                          |
-| ---------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------- |
-| `x86_64-unknown-linux-musl`  | pass, 14 min 23 s | `static-pie linked`; parse oracle returned true                                                                |
-| `aarch64-unknown-linux-musl` | pass, 6 min 59 s  | `ARM aarch64`, `statically linked`; smoke unavailable on this x86_64 host because no ARM emulator is installed |
+| Target                       | Build                                         | Smoke or format check                                                                    |
+| ---------------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `x86_64-unknown-linux-musl`  | pass, 14 min 23 s                             | `static-pie linked`; parse oracle returned true                                          |
+| `aarch64-unknown-linux-musl` | pass, 6 min 59 s local; release workflow pass | `ARM aarch64`, `statically linked`; release workflow smoke step passed on the ARM runner |
 
 _Table 3: Release target evidence._
 
@@ -691,6 +706,10 @@ Evidence: `/tmp/target-x86-musl-build-issue-137.out`,
 - 2026-12-04: marked the plan complete for the delivery PR and recorded the
   final gate run. The implementation and verification are complete; merge and
   release remain lifecycle actions.
+- 2026-12-04: resolved the second assessment round. Recorded the release
+  workflow's ARM smoke result (run `47302605830`), scoped the file-size claim
+  to files changed by the migration and recorded the two pre-existing
+  exceptions, and cited both ambient-source failure tests precisely.
 - 2026-12-04: resolved the ExecPlan and issue assessments. Split the process
   tests into `tests/cli_ambient_sources.rs` so no code file exceeds the
   400-line limit, clarified the signed net-line tolerance and recorded the
