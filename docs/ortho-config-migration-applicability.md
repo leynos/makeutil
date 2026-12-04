@@ -28,7 +28,7 @@ other parse argument.
 That design makes most layered-configuration sections of the migration guides
 inapplicable. The explicit-extraction path itself is covered by the unit tests
 in `src/adapters/cli_tests.rs` and the process-level tests in
-`tests/cli_e2e.rs`.
+`tests/cli_ambient_sources.rs`.
 
 ## v0.8.0 to v0.9.0
 
