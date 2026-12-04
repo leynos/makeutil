@@ -1,3 +1,4 @@
+# Temporary ARM smoke trigger for PR #144.
 name: Release Binary
 
 'on':
