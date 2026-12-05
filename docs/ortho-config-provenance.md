@@ -143,7 +143,7 @@ this table.
 | `cargo-orthohelp-design.md`                                          | Local `docs/cargo-orthohelp-design.md` route to [the upstream design][upstream-design]                                                              |
 | `developers-guide.md#development-build-standard`                     | Local route section in `docs/developers-guide.md` to [the upstream section][upstream-build-anchor]                                                  |
 | `developers-guide.md#the-manual-requirement-schema-contract`         | Local route section in `docs/developers-guide.md` to [the upstream section][upstream-schema-anchor]                                                 |
-| `developers-guide.md`                                                | Local route sections in `docs/developers-guide.md`, which link to the pinned upstream guide                                                         |
+| `developers-guide.md`                                                | Top navigation note and route sections in `docs/developers-guide.md`, linking to the pinned upstream guide                                          |
 
 _Table 2: Relative-link resolution for imported documents._
 

@@ -147,9 +147,9 @@ spelling: ## Enforce en-GB-oxendict spelling in Markdown prose
 # Imported upstream guides are copied byte for byte, so their prose and links
 # describe the upstream repository and cannot be rewritten to satisfy either
 # check. Keep the prose exemption to those files only. The owner-link scan
-# permits only pinned action coordinates and the imported material's pinned
-# upstream commit, so repository-owned route files need no whole-file
-# exemption.
+# permits the action-coordinate prefix form, whose ref may be empty by design,
+# and the imported material's pinned upstream commit. Repository-owned route
+# files therefore need no whole-file exemption.
 provenance: ## Reject non-reproducible operational provenance
 	@status=0; \
 	git grep -n -i -E \

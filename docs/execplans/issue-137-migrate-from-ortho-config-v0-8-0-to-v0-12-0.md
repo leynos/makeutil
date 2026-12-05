@@ -90,9 +90,10 @@ The comparison base is commit `ce60a37` (the branch start).
   lines. Configuration means `Cargo.toml`, `Cargo.lock`, `Makefile`, and
   `.github/`. Net lines are signed (additions minus deletions), so a lockfile
   update that removes more than it adds has a negative net count. The final
-  configuration change is +80/-160 lines (-80 net), exactly at the 80-line
-  signed budget and not over it. `typos.toml` is excluded by this definition;
-  it was handled in prerequisite PR #142.
+  configuration change is +78/-161 lines (-83 signed net), which does not
+  exceed the 80-line signed budget: the net is negative because the targeted
+  lockfile update removes more lines than it adds. `typos.toml` is excluded by
+  this definition; it was handled in prerequisite PR #142.
 - Documentation: stop and escalate if documentation changes exceed 7,000 net
   lines. Documentation means `docs/`, including the imported upstream guides
   but excluding ExecPlan files. The five verbatim imports total about 5,000
@@ -155,8 +156,8 @@ updates.
   and the documentation, workflow, and Makefile checks clean.
 - [x] `EP-M1` (2026-12-04) Imported the v0.12.0 documentation byte for byte
   with provenance, link mappings, and the applicability record; updated the
-  documentation index, layout, and provenance exemptions. CodeRabbit review
-  rounds cleared the documentation findings before the review quota was
+  documentation index, layout, and provenance gate allowances. CodeRabbit
+  review rounds cleared the documentation findings before the review quota was
   exhausted.
 - [x] (2026-12-04) `EP-M2` bumped `ortho_config` to 0.12.0 and regenerated the
   lockfile with a targeted update; inverse trees and feature sets are verified.
@@ -169,7 +170,7 @@ updates.
       extraction property test, and
   three process tests. The focused unit run passed 4/4, the process run passed
   3/3, and a deliberate expectation mutation failed for the intended reason.
-  The full suite passed 462/462 with no skips, and the doctest step passed 3
+  The full suite passed 465/465 with no skips, and the doctest step passed 3
   with 1 ignored.
 - [x] (2026-12-04) `EP-M4` recorded the migration-guide applicability and
   updated the developer guide with the pinned requirement and extraction rule.
@@ -277,9 +278,9 @@ updates.
   bytes. `docs/developers-guide.md` carries heading routes for the two
   developer-guide fragments, and `docs/cargo-orthohelp-api-guide.md` and
   `docs/cargo-orthohelp-design.md` are local route stubs to the pinned upstream
-  files. Both route files are exempt from the owner-link scan only, because the
-  links are commit-pinned upstream destinations. Date/Author: 2026-12-04,
-  implementation agent.
+  files. The owner-link scan permits only the pinned upstream commit and the
+  action-coordinate form, so these route files need no whole-file exemption.
+  Date/Author: 2026-12-04, implementation agent.
 - D6. Decision: accept the pre-existing 400-line violations in
   `tests/build_standard_contract.rs` (418 lines) and
   `tests/ci_step_env_contract.rs` (490 lines) as out of scope for this focused
@@ -293,7 +294,7 @@ updates.
 The migration required one production manifest change and no application source
 change: the generated extraction body that the CLI relies on is identical
 between 0.8.0 and 0.12.0. The observable CLI and JSON contracts are unchanged,
-and the locked graph passes 462 tests with no skips plus the doctest suite.
+and the locked graph passes 465 tests with no skips plus the doctest suite.
 
 Lessons: a byte-for-byte documentation import needs an explicit link-routing
 plan when local filenames collide, and upstream guides can contain defects that
@@ -481,6 +482,11 @@ invocation, input, or output failure.
   Non-vacuity: snapshot and schema assertions compare concrete expected
   documents, not derived duplicates.
 
+The narrowed owner-link scan is itself tested: `tests/provenance_target.rs`
+runs the real `make provenance` target in throwaway repositories and includes
+cases for the permitted pinned upstream URL, a different commit, and an
+unrelated owner reference on the same line as a permitted URL.
+
 ### Formal verification decision
 
 No new invariant requires model checking or deductive proof. The change is a
@@ -507,11 +513,12 @@ files into `docs/` as `docs/ortho-config-users-guide.md` and
 `docs/ortho-config-provenance.md` and
 `docs/ortho-config-migration-applicability.md`, and update `docs/contents.md`,
 `docs/repository-layout.md`, and the `provenance` target's verbatim-upstream
-exemptions in `Makefile`. List the six imported files explicitly. Keep the
-applicability document subject to both scans. Exempt the provenance record from
-the owner-link scan only, because it must carry commit-pinned upstream URLs; it
-remains subject to the prose scan. Re-run formatting, Markdown lint, spelling,
-and provenance, and re-verify every imported digest.
+allowances in `Makefile`. List the six imported files explicitly. Keep the
+applicability document subject to both scans. The owner-link scan permits only
+the imported material's pinned upstream commit, so the provenance record needs
+no whole-file exemption: keep every upstream URL at that commit. It remains
+subject to the prose scan. Re-run formatting, Markdown lint, spelling, and
+provenance, and re-verify every imported digest.
 
 `EP-M2` Dependency update. Change the `ortho_config` requirement in
 `Cargo.toml` to version `0.12.0` with `default-features = false` and
@@ -580,7 +587,7 @@ Logs use `/tmp/<action>-makeutil-<branch>.out` with `set -o pipefail`.
 ## Validation and acceptance
 
 - `make all` passes; every baseline test still passes, and the added cases
-  raise the inventory to 462 as recorded in the evidence table.
+  raise the inventory to 465 as recorded in the evidence table.
 - `cargo tree -i ortho_config@0.12.0` shows only `makeutil`; the inverse tree
   for `ortho_config_macros@0.12.0` shows only `ortho_config@0.12.0`.
 - `cargo tree -e features -p makeutil` shows the `toml` feature and, under the
@@ -665,15 +672,16 @@ The locked graph typechecks on the pinned compiler with
 
 Migrated gate evidence:
 
-| Gate                                | Result                                                               | Log                                     |
-| ----------------------------------- | -------------------------------------------------------------------- | --------------------------------------- |
-| `make typecheck`                    | pass, 15 min 17 s                                                    | `/tmp/m2-typecheck-issue-137.out`       |
-| `make lint`                         | pass, 5 min 24 s after admission                                     | `/tmp/m2-lint-r2-issue-137.out`         |
-| `make test` (upgrade alone)         | 455/455 passed, 0 skipped, 19 binaries; doctests 3 passed, 1 ignored | `/tmp/m2-test-issue-137.out`            |
-| focused extractor tests             | 3/3 passed                                                           | `/tmp/m3-unit-tests-r2-issue-137.out`   |
-| focused process tests               | 3/3 passed                                                           | `/tmp/fix2-ambient-tests-issue-137.out` |
-| mutation check                      | failed for the intended reason (`Makefile` vs `mutated`)             | `/tmp/m3-mutation-check-issue-137.out`  |
-| `make test` (with regression tests) | 462/462 passed, 0 skipped, 20 binaries; doctests 3 passed, 1 ignored | `/tmp/fix3-test-issue-137.out`          |
+| Gate                                | Result                                                                | Log                                      |
+| ----------------------------------- | --------------------------------------------------------------------- | ---------------------------------------- |
+| `make typecheck`                    | pass, 15 min 17 s                                                     | `/tmp/m2-typecheck-issue-137.out`        |
+| `make lint`                         | pass, 5 min 24 s after admission                                      | `/tmp/m2-lint-r2-issue-137.out`          |
+| `make test` (upgrade alone)         | 455/455 passed, 0 skipped, 19 binaries; doctests 3 passed, 1 ignored  | `/tmp/m2-test-issue-137.out`             |
+| focused extractor tests             | 3/3 passed                                                            | `/tmp/m3-unit-tests-r2-issue-137.out`    |
+| focused process tests               | 3/3 passed                                                            | `/tmp/fix2-ambient-tests-issue-137.out`  |
+| mutation check                      | failed for the intended reason (`Makefile` vs `mutated`)              | `/tmp/m3-mutation-check-issue-137.out`   |
+| provenance scan tests               | 27/27 passed, including the pinned, wrong-commit, and same-line cases | `/tmp/r8-provenance-tests-issue-137.out` |
+| `make test` (with regression tests) | 465/465 passed, 0 skipped, 20 binaries; doctests 3 passed, 1 ignored  | `/tmp/r8-test-issue-137.out`             |
 
 _Table 2: Migrated gate evidence._
 
@@ -730,7 +738,7 @@ Evidence: `/tmp/target-x86-musl-build-issue-137.out`,
   final gate run. The implementation and verification are complete; merge and
   release remain lifecycle actions.
 - 2026-12-04: reconciled the final tolerance record: 20 non-ExecPlan files
-  against the PR comparison base and +80/-160 (-80 net) configuration lines,
+  against the PR comparison base and +78/-161 (-83 net) configuration lines,
   with the separate `typos.toml` prerequisite excluded from the PR count.
 - 2026-12-04: routed imported links that previously resolved to a makeutil
   guide or a missing file. Added developer-guide anchor routes and two local
@@ -746,7 +754,18 @@ Evidence: `/tmp/target-x86-musl-build-issue-137.out`,
   recorded the measured configuration counts, recorded the pre-migration
   evidence exception, scoped `EP-M5` to a ready PR handed to the authorized
   merge lifecycle, and added locked builds for both musl release targets.
+- 2026-12-04: resolved the eighth assessment round: corrected the
+  configuration count to +78/-161 (-83 signed net) and explained the signed
+  budget, replaced the stale whole-file exemption description in `EP-M1`, cited
+  the final 465-test log in the evidence table, and added direct
+  provenance-target cases for the permitted pinned URL, a different commit, and
+  a same-line unrelated reference.
 - 2026-12-04: recorded the eight-gate baseline, the migrated dependency graph,
-  the feature evidence, the 462-test inventory, the focused-test and mutation
+  the feature evidence, the 465-test inventory, the focused-test and mutation
   evidence, the documentation import corrections, and the revised file
   tolerance; prepared the plan for delivery.
+- 2026-12-05: re-ran the six commit gates on the final candidate after the
+  eighth-round corrections: `make check-fmt`, `make lint`, `make typecheck`,
+  `make markdownlint`, `make nixie`, and `make validate-makefile` all pass
+  (`/tmp/r8b-*-issue-137.out`). The `make test` evidence remains
+  `/tmp/r8-test-issue-137.out` (465/465; doctests 3 passed, 1 ignored).
