@@ -144,17 +144,35 @@ markdownlint: ## Lint Markdown files
 spelling: ## Enforce en-GB-oxendict spelling in Markdown prose
 	$(TYPOS_CONFIG_BUILDER) gate --repository .
 
+# Imported upstream guides are copied byte for byte, so their prose and links
+# describe the upstream repository and cannot be rewritten to satisfy either
+# check. Keep the prose exemption to those files only. The owner-link scan
+# permits the action-coordinate prefix form, whose ref may be empty by design,
+# and the imported material's pinned upstream commit. Repository-owned route
+# files therefore need no whole-file exemption.
 provenance: ## Reject non-reproducible operational provenance
 	@status=0; \
 	git grep -n -i -E \
 		'Concordat|/data/|pg-embed|Parabellum|compatibility audit|external consumer environment|subprocess trial|independent validation' \
-		-- ':(exclude)Makefile' || status=$$?; \
+		-- ':(exclude)Makefile' \
+		':(exclude)docs/ortho-config-users-guide.md' \
+		':(exclude)docs/ortho-config-v0-8-0-users-guide.md' \
+		':(exclude)docs/v0-9-0-migration-guide.md' \
+		':(exclude)docs/v0-10-0-migration-guide.md' \
+		':(exclude)docs/v0-11-0-migration-guide.md' \
+		':(exclude)docs/v0-12-0-migration-guide.md' || status=$$?; \
 	case $$status in 0) exit 1 ;; 1) ;; *) exit $$status ;; esac
 	@status=0; \
-	git grep -n -i -P 'leynos/(?![\w.-]+/\.github/actions/[\w.-]+@)' \
+	git grep -n -i -P \
+		'leynos/(?!(?:[\w.-]+/\.github/actions/[\w.-]+@)|(?:ortho-config/(?:blob|tree)/00d273c3bf3fa0b8009195c67be354df907c4a41/))' \
 		-- '*.md' '*.rs' '*.py' '*.toml' \
 		':(exclude)Cargo.toml' \
 		':(exclude)docs/ortho-config-users-guide.md' \
+		':(exclude)docs/ortho-config-v0-8-0-users-guide.md' \
+		':(exclude)docs/v0-9-0-migration-guide.md' \
+		':(exclude)docs/v0-10-0-migration-guide.md' \
+		':(exclude)docs/v0-11-0-migration-guide.md' \
+		':(exclude)docs/v0-12-0-migration-guide.md' \
 		':(exclude)docs/rstest-bdd-users-guide.md' \
 		':(exclude).github/cv005.toml' \
 		':(exclude)tests/workflow_contracts/cv005_wiring_test.py' || status=$$?; \

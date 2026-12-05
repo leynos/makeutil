@@ -119,6 +119,9 @@ fn coordinate(repository: &str, action: &str) -> String {
     "{}/shared-actions/.GITHUB/ACTIONS/x@v1\n",
     OWNER.to_uppercase()
 ))]
+#[case::pinned_ortho_config(format!(
+    "https://github.com/{OWNER}/ortho-config/blob/00d273c3bf3fa0b8009195c67be354df907c4a41/docs/users-guide.md\n"
+))]
 #[case::no_reference("Nothing to see.\n".to_owned())]
 fn accepts_a_valid_action_coordinate(#[case] content: String) -> Outcome {
     expect("notes.md", &content, Verdict::Accepted)
@@ -139,6 +142,12 @@ fn accepts_a_valid_action_coordinate(#[case] content: String) -> Outcome {
 #[case::bare_then_coordinate(format!(
     "{OWNER}/other and {}\n",
     coordinate("shared-actions", "x")
+))]
+#[case::ortho_config_different_commit(format!(
+    "https://github.com/{OWNER}/ortho-config/blob/deadbeefdeadbeefdeadbeefdeadbeefdeadbeef/docs/users-guide.md\n"
+))]
+#[case::pinned_ortho_config_then_unrelated(format!(
+    "https://github.com/{OWNER}/ortho-config/blob/00d273c3bf3fa0b8009195c67be354df907c4a41/docs/users-guide.md and {OWNER}/other\n"
 ))]
 fn rejects_any_other_owner_reference(#[case] content: String) -> Outcome {
     expect("notes.md", &content, Verdict::Rejected)

@@ -43,6 +43,9 @@ set.
     plans the single-file GNU Make parser and its verification.
   - [Parse bare export directives](execplans/bare-export-directives.md) plans
     the removal of the fatal abort on `export` and `unexport` directives.
+  - [Migrate OrthoConfig to v0.12.0](execplans/issue-137-migrate-from-ortho-config-v0-8-0-to-v0-12-0.md)
+    plans the dependency upgrade, release-documentation import, and regression
+    coverage.
 
 ## Rust reference material
 
@@ -56,8 +59,25 @@ set.
 - [`rstest-bdd` user's guide](rstest-bdd-users-guide.md) explains how to write
   and run Behaviour-Driven Development scenarios, step definitions, and
   fixtures with `rstest-bdd`.
-- [OrthoConfig user's guide](ortho-config-users-guide.md) documents the
-  configuration and command-line derivation library used by the CLI adapter.
+- OrthoConfig reference material:
+  - [OrthoConfig user's guide](ortho-config-users-guide.md) documents the
+    configuration and command-line derivation library used by the CLI adapter,
+    imported from OrthoConfig v0.12.0.
+  - [v0.9.0 migration guide](v0-9-0-migration-guide.md),
+    [v0.10.0 migration guide](v0-10-0-migration-guide.md),
+    [v0.11.0 migration guide](v0-11-0-migration-guide.md), and
+    [v0.12.0 migration guide](v0-12-0-migration-guide.md) record
+    the upstream changes reviewed for the upgrade.
+  - [Migration applicability](ortho-config-migration-applicability.md) records
+    which upstream migration sections apply to `makeutil` and why.
+  - [Imported documentation provenance](ortho-config-provenance.md) records the
+    source commit, verified digests, retained history, and relative-link
+    mappings for the imported guides.
+  - [cargo-orthohelp API guide route](cargo-orthohelp-api-guide.md) and
+    [design guide route](cargo-orthohelp-design.md) send imported links to the
+    pinned upstream documents.
+  - [Historical v0.8.0 user's guide](ortho-config-v0-8-0-users-guide.md)
+    preserves the guide imported for the previous dependency era.
 
 ## Engineering practice
 

@@ -261,3 +261,7 @@ fn escape_control_characters(detail: &str) -> String {
         },
     )
 }
+
+#[cfg(test)]
+#[path = "cli_tests.rs"]
+mod tests;

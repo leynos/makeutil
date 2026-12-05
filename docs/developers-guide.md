@@ -3,6 +3,12 @@
 This guide explains the contributor workflow and internal conventions for
 makeutil.
 
+> **Arriving from imported OrthoConfig documentation?** OrthoConfig's imported
+> guides keep the upstream relative link `developers-guide.md`, which lands
+> here. The guide they mean is the
+> [upstream OrthoConfig developer's guide][upstream-full-guide]; the route
+> sections at the end redirect the two fragment links.
+
 The normative architecture is in [the design](design.md), with the accepted
 slice boundary in [ADR-0001](adrs/adr-0001-single-file-gnu-make-parse.md) and
 paths described by [the repository layout](repository-layout.md).
@@ -147,6 +153,16 @@ Cargo's default `serde_json` feature forwards to `ortho_config/serde_json`. Keep
 do not enable its JSON integration implicitly. The direct `serde_json`
 dependency remains the report serialization implementation and is not a
 substitute for forwarding the OrthoConfig feature.
+
+The pinned OrthoConfig requirement is 0.12.0. The CLI uses Clap parsing and
+`CliValueExtractor::extract_user_provided` only; it does not call a derived
+loader, discovery, profiles, localization, or metadata generation. Keep it that
+way unless a feature needs those layers. `stdin_filename` keeps
+`cli_default_as_absent` even though it has no Clap default: that attribute is
+what makes the derive implement the extractor, and the absent option is pruned
+from the extracted object. See
+[the v0.12.0 migration applicability record](ortho-config-migration-applicability.md)
+before adopting another upstream capability.
 
 ## Fetching dependencies before tests
 
@@ -486,3 +502,23 @@ Install the tools locally at the versions CI uses:
 change what the lint reports). CI installs the same pinned versions with the
 `install-yaml-lint` shared action before it runs `make lint`. The `YAMLLINT` and
 `ACTIONLINT` variables name the commands when they are not on `PATH`.
+
+## Imported OrthoConfig link routes
+
+The headings below exist only to route relative links written by the imported
+OrthoConfig user's guide. They are not makeutil contracts; each route points at
+the pinned upstream section.
+
+### Development build standard
+
+Read the upstream [development build standard][upstream-build] in the
+OrthoConfig repository.
+
+### The manual requirement-schema contract
+
+Read the upstream [manual requirement-schema contract][upstream-schema] in the
+OrthoConfig repository.
+
+[upstream-full-guide]: https://github.com/leynos/ortho-config/blob/00d273c3bf3fa0b8009195c67be354df907c4a41/docs/developers-guide.md
+[upstream-build]: https://github.com/leynos/ortho-config/blob/00d273c3bf3fa0b8009195c67be354df907c4a41/docs/developers-guide.md#development-build-standard
+[upstream-schema]: https://github.com/leynos/ortho-config/blob/00d273c3bf3fa0b8009195c67be354df907c4a41/docs/developers-guide.md#the-manual-requirement-schema-contract
