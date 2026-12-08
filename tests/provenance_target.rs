@@ -134,6 +134,9 @@ fn coordinate(repository: &str, action: &str) -> String {
 #[case::pinned_ortho_config(format!(
     "https://github.com/{OWNER}/ortho-config/blob/00d273c3bf3fa0b8009195c67be354df907c4a41/docs/users-guide.md\n"
 ))]
+#[case::pinned_ortho_config_tree(format!(
+    "https://github.com/{OWNER}/ortho-config/tree/00d273c3bf3fa0b8009195c67be354df907c4a41/docs\n"
+))]
 #[case::no_reference("Nothing to see.\n".to_owned())]
 fn accepts_a_valid_action_coordinate(#[case] content: String) -> Outcome {
     expect("notes.md", &content, Verdict::Accepted)
@@ -187,8 +190,8 @@ fn imported_guides_are_excluded_from_the_prose_scan(
 }
 
 /// Every byte-for-byte imported guide is excluded from the owner-link scan by
-/// its exact repository path; the rejection cases above are the control that
-/// the same reference fails on a non-excluded path.
+/// its exact repository path; the repository-owned path cases below are the
+/// control that the same reference fails without an exemption.
 #[rstest]
 fn imported_guides_are_excluded_from_the_owner_scan(
     #[values(
@@ -203,6 +206,28 @@ fn imported_guides_are_excluded_from_the_owner_scan(
 ) -> Outcome {
     let content = format!("See {OWNER}/other.\n");
     expect(file_name, &content, Verdict::Accepted)
+}
+
+/// Repository-owned `docs/` paths are not exempt. The same forbidden content
+/// that the six imported guides may carry is rejected here, so a
+/// directory-wide exclusion or a glob would fail these cases.
+#[rstest]
+fn repository_owned_docs_paths_are_policed_by_both_scans(
+    #[values(
+        "docs/ortho-config-provenance.md",
+        "docs/ortho-config-migration-applicability.md",
+        "docs/users-guide.md",
+        "docs/cargo-orthohelp-design.md"
+    )]
+    file_name: &str,
+) -> Outcome {
+    let reference = format!("See {OWNER}/other.\n");
+    expect(file_name, &reference, Verdict::Rejected)?;
+    expect(
+        file_name,
+        concat!("a Concor", "dat mention\n"),
+        Verdict::Rejected,
+    )
 }
 
 #[rstest]
