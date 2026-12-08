@@ -201,3 +201,5 @@ jobs:
         run: >-
           "${RUNNER_TEMP}/binstall/bin/${BIN_NAME}" parse
           tests/fixtures/makefiles/bare-export.mk
+
+# Temporary trigger to re-run the locked release builds for PR #144.
