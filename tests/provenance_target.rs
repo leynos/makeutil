@@ -53,6 +53,7 @@ fn prepare_repository(file_name: &str, content: &str) -> io::Result<TempDir> {
     let source = Dir::open_ambient_dir(env!("CARGO_MANIFEST_DIR"), ambient_authority())?;
     let target = Dir::open_ambient_dir(utf8_root, ambient_authority())?;
     target.write("Makefile", source.read("Makefile")?)?;
+    create_parent_directory(&target, file_name)?;
     target.write(file_name, content)?;
     for args in [&["init", "--quiet"][..], &["add", "--all"][..]] {
         if !run_in(root, "git", args)?.status.success() {
@@ -60,6 +61,17 @@ fn prepare_repository(file_name: &str, content: &str) -> io::Result<TempDir> {
         }
     }
     Ok(repository)
+}
+
+/// Create the parent directory of a nested repository path, if it has one.
+///
+/// `Dir::write` creates a file but not its directories, and the exclusion
+/// cases use real `docs/` paths.
+fn create_parent_directory(target: &Dir, file_name: &str) -> io::Result<()> {
+    match Utf8Path::new(file_name).parent() {
+        Some(parent) if !parent.as_str().is_empty() => target.create_dir_all(parent),
+        _ => Ok(()),
+    }
 }
 
 /// Run `make provenance` in `root` and return how it exited.
@@ -151,6 +163,46 @@ fn accepts_a_valid_action_coordinate(#[case] content: String) -> Outcome {
 ))]
 fn rejects_any_other_owner_reference(#[case] content: String) -> Outcome {
     expect("notes.md", &content, Verdict::Rejected)
+}
+
+/// Every byte-for-byte imported guide is excluded from the prose scan by its
+/// exact repository path. The word is split so this file stays clean.
+#[rstest]
+fn imported_guides_are_excluded_from_the_prose_scan(
+    #[values(
+        "docs/ortho-config-users-guide.md",
+        "docs/ortho-config-v0-8-0-users-guide.md",
+        "docs/v0-9-0-migration-guide.md",
+        "docs/v0-10-0-migration-guide.md",
+        "docs/v0-11-0-migration-guide.md",
+        "docs/v0-12-0-migration-guide.md"
+    )]
+    file_name: &str,
+) -> Outcome {
+    expect(
+        file_name,
+        concat!("a Concor", "dat mention\n"),
+        Verdict::Accepted,
+    )
+}
+
+/// Every byte-for-byte imported guide is excluded from the owner-link scan by
+/// its exact repository path; the rejection cases above are the control that
+/// the same reference fails on a non-excluded path.
+#[rstest]
+fn imported_guides_are_excluded_from_the_owner_scan(
+    #[values(
+        "docs/ortho-config-users-guide.md",
+        "docs/ortho-config-v0-8-0-users-guide.md",
+        "docs/v0-9-0-migration-guide.md",
+        "docs/v0-10-0-migration-guide.md",
+        "docs/v0-11-0-migration-guide.md",
+        "docs/v0-12-0-migration-guide.md"
+    )]
+    file_name: &str,
+) -> Outcome {
+    let content = format!("See {OWNER}/other.\n");
+    expect(file_name, &content, Verdict::Accepted)
 }
 
 #[rstest]
