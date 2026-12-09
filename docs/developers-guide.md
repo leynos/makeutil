@@ -160,7 +160,9 @@ loader, discovery, profiles, localization, or metadata generation. Keep it that
 way unless a feature needs those layers. `stdin_filename` keeps
 `cli_default_as_absent` even though it has no Clap default: that attribute is
 what makes the derive implement the extractor, and the absent option is pruned
-from the extracted object. See
+from the extracted object. The extractor contract is pinned by
+`src/adapters/cli_tests.rs` (example and property tests), and ambient-source
+isolation is pinned by `tests/cli_ambient_sources.rs` at the process level. See
 [the v0.12.0 migration applicability record](ortho-config-migration-applicability.md)
 before adopting another upstream capability.
 

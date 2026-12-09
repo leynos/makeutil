@@ -494,11 +494,13 @@ invocation, input, or output failure.
 
 The narrowed owner-link scan is itself tested: `tests/provenance_target.rs`
 runs the real `make provenance` target in throwaway repositories and includes
-cases for the permitted pinned upstream URL, a different commit, and an
+cases for the permitted pinned blob and tree URLs, a different commit, and an
 unrelated owner reference on the same line as a permitted URL. It also writes
 each of the six imported guides at its real `docs/` path with a forbidden prose
-term and with an unrelated owner reference, proving that the file-level
-exclusions from both scans apply only to those paths.
+term and with an unrelated owner reference, proving that those six paths are
+excluded from both scans, and that the same content is still rejected on
+repository-owned documentation paths such as `docs/users-guide.md` and the
+provenance record.
 
 ### Formal verification decision
 
@@ -812,3 +814,11 @@ Evidence: `/tmp/target-x86-musl-build-issue-137.out`,
   signed net lines (actual +269). The focused provenance run passes 44/44 and
   the full suite 482/482; all nine gates pass (`/tmp/r14-*.out`,
   `/tmp/r14-check-fmt-issue-137-2.out`).
+- 2026-12-09: resolved the formal review's remaining Developer Documentation
+  finding. `docs/design.md` section 7 now records the explicit-only argument
+  decision, its OrthoConfig capability boundary, and the applicability and
+  process-test references, and its CLI front-end row names the restriction. The
+  developer guide's extraction paragraph names `src/adapters/cli_tests.rs` and
+  `tests/cli_ambient_sources.rs`. The verification-plan claim about the
+  exclusion tests was narrowed: the six imported guides are excluded from both
+  scans, while repository-owned documentation paths remain policed.
