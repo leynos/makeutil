@@ -53,6 +53,7 @@ fn prepare_repository(file_name: &str, content: &str) -> io::Result<TempDir> {
     let source = Dir::open_ambient_dir(env!("CARGO_MANIFEST_DIR"), ambient_authority())?;
     let target = Dir::open_ambient_dir(utf8_root, ambient_authority())?;
     target.write("Makefile", source.read("Makefile")?)?;
+    create_parent_directory(&target, file_name)?;
     target.write(file_name, content)?;
     for args in [&["init", "--quiet"][..], &["add", "--all"][..]] {
         if !run_in(root, "git", args)?.status.success() {
@@ -60,6 +61,17 @@ fn prepare_repository(file_name: &str, content: &str) -> io::Result<TempDir> {
         }
     }
     Ok(repository)
+}
+
+/// Create the parent directory of a nested repository path, if it has one.
+///
+/// `Dir::write` creates a file but not its directories, and the exclusion
+/// cases use real `docs/` paths.
+fn create_parent_directory(target: &Dir, file_name: &str) -> io::Result<()> {
+    match Utf8Path::new(file_name).parent() {
+        Some(parent) if !parent.as_str().is_empty() => target.create_dir_all(parent),
+        _ => Ok(()),
+    }
 }
 
 /// Run `make provenance` in `root` and return how it exited.
@@ -119,6 +131,12 @@ fn coordinate(repository: &str, action: &str) -> String {
     "{}/shared-actions/.GITHUB/ACTIONS/x@v1\n",
     OWNER.to_uppercase()
 ))]
+#[case::pinned_ortho_config(format!(
+    "https://github.com/{OWNER}/ortho-config/blob/00d273c3bf3fa0b8009195c67be354df907c4a41/docs/users-guide.md\n"
+))]
+#[case::pinned_ortho_config_tree(format!(
+    "https://github.com/{OWNER}/ortho-config/tree/00d273c3bf3fa0b8009195c67be354df907c4a41/docs\n"
+))]
 #[case::no_reference("Nothing to see.\n".to_owned())]
 fn accepts_a_valid_action_coordinate(#[case] content: String) -> Outcome {
     expect("notes.md", &content, Verdict::Accepted)
@@ -140,8 +158,76 @@ fn accepts_a_valid_action_coordinate(#[case] content: String) -> Outcome {
     "{OWNER}/other and {}\n",
     coordinate("shared-actions", "x")
 ))]
+#[case::ortho_config_different_commit(format!(
+    "https://github.com/{OWNER}/ortho-config/blob/deadbeefdeadbeefdeadbeefdeadbeefdeadbeef/docs/users-guide.md\n"
+))]
+#[case::pinned_ortho_config_then_unrelated(format!(
+    "https://github.com/{OWNER}/ortho-config/blob/00d273c3bf3fa0b8009195c67be354df907c4a41/docs/users-guide.md and {OWNER}/other\n"
+))]
 fn rejects_any_other_owner_reference(#[case] content: String) -> Outcome {
     expect("notes.md", &content, Verdict::Rejected)
+}
+
+/// Every byte-for-byte imported guide is excluded from the prose scan by its
+/// exact repository path. The word is split so this file stays clean.
+#[rstest]
+fn imported_guides_are_excluded_from_the_prose_scan(
+    #[values(
+        "docs/ortho-config-users-guide.md",
+        "docs/ortho-config-v0-8-0-users-guide.md",
+        "docs/v0-9-0-migration-guide.md",
+        "docs/v0-10-0-migration-guide.md",
+        "docs/v0-11-0-migration-guide.md",
+        "docs/v0-12-0-migration-guide.md"
+    )]
+    file_name: &str,
+) -> Outcome {
+    expect(
+        file_name,
+        concat!("a Concor", "dat mention\n"),
+        Verdict::Accepted,
+    )
+}
+
+/// Every byte-for-byte imported guide is excluded from the owner-link scan by
+/// its exact repository path; the repository-owned path cases below are the
+/// control that the same reference fails without an exemption.
+#[rstest]
+fn imported_guides_are_excluded_from_the_owner_scan(
+    #[values(
+        "docs/ortho-config-users-guide.md",
+        "docs/ortho-config-v0-8-0-users-guide.md",
+        "docs/v0-9-0-migration-guide.md",
+        "docs/v0-10-0-migration-guide.md",
+        "docs/v0-11-0-migration-guide.md",
+        "docs/v0-12-0-migration-guide.md"
+    )]
+    file_name: &str,
+) -> Outcome {
+    let content = format!("See {OWNER}/other.\n");
+    expect(file_name, &content, Verdict::Accepted)
+}
+
+/// Repository-owned `docs/` paths are not exempt. The same forbidden content
+/// that the six imported guides may carry is rejected here, so a
+/// directory-wide exclusion or a glob would fail these cases.
+#[rstest]
+fn repository_owned_docs_paths_are_policed_by_both_scans(
+    #[values(
+        "docs/ortho-config-provenance.md",
+        "docs/ortho-config-migration-applicability.md",
+        "docs/users-guide.md",
+        "docs/cargo-orthohelp-design.md"
+    )]
+    file_name: &str,
+) -> Outcome {
+    let reference = format!("See {OWNER}/other.\n");
+    expect(file_name, &reference, Verdict::Rejected)?;
+    expect(
+        file_name,
+        concat!("a Concor", "dat mention\n"),
+        Verdict::Rejected,
+    )
 }
 
 #[rstest]
