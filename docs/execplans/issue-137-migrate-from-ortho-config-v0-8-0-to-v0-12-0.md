@@ -92,7 +92,8 @@ The comparison base is commit `ce60a37` (the branch start).
   file-level provenance exclusions, then negative controls over non-excluded
   `docs/` paths and the `tree/` URL alternative. Those review-required rounds
   added table-driven cases to `tests/provenance_target.rs`. The final code
-  change is +269/-0 net (+4 in `src/`, +265 in `tests/`).
+  change is +269/-0 net (+85 in `src/`, +184 in `tests/`); the new extractor
+  tests live in `src/adapters/cli_tests.rs`, so they count under `src/`.
 - Configuration: stop and escalate if configuration changes exceed 80 net
   lines. Configuration means `Cargo.toml`, `Cargo.lock`, `Makefile`, and
   `.github/`. Net lines are signed (additions minus deletions), so a lockfile
@@ -828,3 +829,6 @@ Evidence: `/tmp/target-x86-musl-build-issue-137.out`,
   after `docs/design.md` joined the diff to record the review-required
   explicit-only argument decision. The candidate is exactly at the revised
   limit.
+- 2026-12-10: corrected the code-line split in the tolerance record: `src/`
+  contributes +85 and `tests/` +184 for the +269 total, because the new
+  extractor tests live in `src/adapters/cli_tests.rs`.
