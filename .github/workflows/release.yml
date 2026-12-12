@@ -185,7 +185,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Setup Rust
-        uses: leynos/shared-actions/.github/actions/setup-rust@6cec89bac47a21cf756d68d638a9a510998e57f8
+        uses: leynos/shared-actions/.github/actions/setup-rust@ddc2cac5d2b565f829f4d427035ff83359c2ed49
         with:
           expect-cache: any
       - name: Install the release with cargo-binstall
