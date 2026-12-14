@@ -224,10 +224,12 @@ quickly. Coverage generation uses `lld` because LLVM coverage tooling expects
 LLVM-compatible linker behaviour.
 
 The project compiles with the Polonius borrow-checking analysis on the pinned
-nightly toolchain. the analysis is the default on that nightly, so no flag
-selects it. Makefile and coverage commands that override `RUSTFLAGS` still
-restate `-D warnings`. Use the pinned toolchain through plain `cargo` commands,
-not an unpinned `cargo +nightly`, because the pinned toolchain also carries the
+nightly toolchain. The analysis is the default on that nightly, so no flag
+selects it. Commands that override `RUSTFLAGS` state every flag they need:
+development recipes restate `-D warnings` and the build-standard flags,
+coverage states `-D warnings` and the `lld` link flag, and the release build
+clears the flags. Use the pinned toolchain through plain `cargo` commands, not
+an unpinned `cargo +nightly`, because the pinned toolchain also carries the
 optional Cranelift component. See [Polonius migration](polonius.md) before
 introducing borrow-checker workarounds.
 

@@ -5,10 +5,12 @@ that is the default on the repository's pinned nightly compiler
 (nightly-2026-08-06 and later), so no flag selects it. The pin lives in
 `rust-toolchain.toml`.
 
-Commands that set `RUSTFLAGS` replace Cargo's configured flags. The Makefile
-and continuous-integration coverage job therefore repeat `-D warnings`
-explicitly. Use plain `cargo` commands from this repository so the pinned
-toolchain is selected; an unpinned `cargo +nightly` may not include the
+Commands that set `RUSTFLAGS` replace Cargo's configured flags, so each states
+the flags it needs: development recipes repeat `-D warnings` and the
+build-standard flags, coverage states `-D warnings` and the `lld` link flag,
+and the release build clears the flags so the static musl binary links with the
+runner's default linker. Use plain `cargo` commands from this repository so the
+pinned toolchain is selected; an unpinned `cargo +nightly` may not include the
 Cranelift component the pinned toolchain carries.
 
 ## Design rules
