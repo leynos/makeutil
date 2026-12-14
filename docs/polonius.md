@@ -1,12 +1,12 @@
 # Polonius migration
 
 This project adopts the location-sensitive Polonius borrow-checking analysis
-provided by `-Zpolonius=next`. The repository pins its nightly compiler in
-`rust-toolchain.toml`, and `.cargo/config.toml` supplies the flag to Cargo and
-rust-analyzer.
+that is the default on the repository's pinned nightly compiler
+(nightly-2026-08-06 and later), so no flag selects it. The pin lives in
+`rust-toolchain.toml`.
 
 Commands that set `RUSTFLAGS` replace Cargo's configured flags. The Makefile
-and continuous-integration coverage job therefore repeat `-Zpolonius=next`
+and continuous-integration coverage job therefore repeat `-D warnings`
 explicitly. Use plain `cargo` commands from this repository so the pinned
 toolchain is selected; an unpinned `cargo +nightly` may not include the
 Cranelift component the pinned toolchain carries.
@@ -37,9 +37,9 @@ Borrow-sensitive sites use one of these greppable comments:
 ## Audit inventory
 
 The initial audit used nightly `1.98.0-nightly (57d06900f 2026-05-27)` on
-13 July 2026. Both `cargo check` and `RUSTFLAGS="-Zpolonius=next" cargo check`
-passed. The repository contained no borrow-checker workarounds or owned-value
-API pressure to rewrite.
+13 July 2026. `cargo check` passed with the `-Zpolonius=next` flag that
+nightlies of that date still required. The repository contained no
+borrow-checker workarounds or owned-value API pressure to rewrite.
 
 ### Rewritten sites
 

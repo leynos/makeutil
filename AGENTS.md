@@ -248,7 +248,7 @@ project:
 
     ```sh
     RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
-    cargo clippy --all-targets --all-features -- -Zpolonius=next -D warnings
+    cargo clippy --all-targets --all-features -- -D warnings
     whitaker --all -- --all-targets --all-features
     ```
 
@@ -262,7 +262,7 @@ project:
     ```
 
     type-checking every target with all features enabled. The recipe sets
-    `RUSTFLAGS` to `-Zpolonius=next -D warnings` plus the build-standard flags
+    `RUSTFLAGS` to `-D warnings` plus the build-standard flags
     described below, so warnings also fail it.
   - `make test` executes `cargo fetch --locked`, then the default
     `TEST_FLAGS` (`--all-targets --all-features`) with `cargo nextest run` when
@@ -272,12 +272,12 @@ project:
 - **Build standard:** The `build`, `test`, `lint`, and `typecheck` recipes
   compose their `RUSTFLAGS` onto any inherited value, because an assigned
   `RUSTFLAGS` replaces the `rustflags` tables in `.cargo/config.toml`. The
-  composed flags add `-Zpolonius=next` and `-Zthreads=8`, and on Linux
-  `-Clink-arg=-fuse-ld=mold`. `make release` adds only `-Zpolonius=next` to the
-  inherited flags. `make coverage` replaces them with its own flags: it forces
-  the LLVM backend and links with `lld` instead of `mold`. LLVM is the default
-  codegen backend. Cranelift is opt-in only, selected by uncommenting the
-  `[profile.dev]` block in `.cargo/config.toml`.
+  composed flags add `-Zthreads=8`, and on Linux `-Clink-arg=-fuse-ld=mold`.
+  `make release` adds nothing to the inherited flags. `make coverage` replaces
+  them with its own flags: it forces the LLVM backend and links with `lld`
+  instead of `mold`. LLVM is the default codegen backend. Cranelift is opt-in
+  only, selected by uncommenting the `[profile.dev]` block in
+  `.cargo/config.toml`.
 - Clippy warnings MUST be disallowed.
 - Fix any warnings emitted during tests in the code itself rather than
   silencing them.
@@ -478,7 +478,8 @@ project:
 
 ## Borrow checking
 
-This repository compiles under Polonius (`-Zpolonius=next`). Consequences:
+This repository compiles under Polonius, the default borrow checker on the
+pinned nightly. Consequences:
 
 - Code tagged `POLONIUS(...)` uses forms that NLL rejects. They are correct
   here. Never rewrite them into double lookups, `entry()` with cloned keys,
@@ -495,7 +496,7 @@ This repository compiles under Polonius (`-Zpolonius=next`). Consequences:
   reborrows. Do not remove clones or restructures tagged
   `POLONIUS-REFUSED(...)`.
 - Verify borrow-sensitive changes with the pinned nightly via
-  `RUSTFLAGS="-Zpolonius=next" cargo check`, not stable `cargo check`.
+  `cargo check`, not `cargo +stable check`.
 
 ## Markdown guidance
 

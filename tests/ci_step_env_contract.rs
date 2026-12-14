@@ -62,7 +62,7 @@ const EXPECTED: &[Expected] = &[
         step: "Test and Measure Coverage",
         env: &[
             ("CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER", "clang"),
-            ("RUSTFLAGS", "-Zpolonius=next -C link-arg=-fuse-ld=lld"),
+            ("RUSTFLAGS", "-D warnings -C link-arg=-fuse-ld=lld"),
             ("CFLAGS", "-fuse-ld=lld"),
             ("LDFLAGS", "-fuse-ld=lld"),
         ],
@@ -72,13 +72,13 @@ const EXPECTED: &[Expected] = &[
         step: "Run doctests",
         env: &[(
             "RUSTFLAGS",
-            "-Zpolonius=next -D warnings -Zthreads=8 -Clink-arg=-fuse-ld=mold",
+            "-D warnings -Zthreads=8 -Clink-arg=-fuse-ld=mold",
         )],
     },
     Expected {
         workflow: RELEASE,
         step: "Build release binary",
-        env: &[("RUSTFLAGS", "-Zpolonius=next")],
+        env: &[("RUSTFLAGS", "")],
     },
 ];
 
@@ -294,7 +294,7 @@ const COVERAGE_STEP: Expected = Expected {
     step: "Cover",
     env: &[
         ("CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER", "clang"),
-        ("RUSTFLAGS", "-Zpolonius=next -C link-arg=-fuse-ld=lld"),
+        ("RUSTFLAGS", "-D warnings -C link-arg=-fuse-ld=lld"),
     ],
 };
 
@@ -304,7 +304,7 @@ const STEP_OK: &str = "\
         env:
           CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang
           # the measurement links with lld
-          RUSTFLAGS: -Zpolonius=next -C link-arg=-fuse-ld=lld # no mold
+          RUSTFLAGS: -D warnings -C link-arg=-fuse-ld=lld # no mold
         run: cargo llvm-cov
 ";
 
@@ -313,14 +313,14 @@ const STEP_WRONG_VALUE: &str = "\
       - name: Cover
         env:
           CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: gcc
-          RUSTFLAGS: -Zpolonius=next -C link-arg=-fuse-ld=lld
+          RUSTFLAGS: -D warnings -C link-arg=-fuse-ld=lld
 ";
 
 const STEP_MISSING_KEY: &str = "\
     steps:
       - name: Cover
         env:
-          RUSTFLAGS: -Zpolonius=next -C link-arg=-fuse-ld=lld
+          RUSTFLAGS: -D warnings -C link-arg=-fuse-ld=lld
 ";
 
 const STEP_WITH_MOLD: &str = "\
@@ -328,7 +328,7 @@ const STEP_WITH_MOLD: &str = "\
       - name: Cover
         env:
           CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang
-          RUSTFLAGS: -Zpolonius=next -C link-arg=-fuse-ld=lld -Clink-arg=-fuse-ld=mold
+          RUSTFLAGS: -D warnings -C link-arg=-fuse-ld=lld -Clink-arg=-fuse-ld=mold
 ";
 
 const STEP_WITH_FRONTEND: &str = "\
@@ -336,7 +336,7 @@ const STEP_WITH_FRONTEND: &str = "\
       - name: Cover
         env:
           CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang
-          RUSTFLAGS: -Zpolonius=next -C link-arg=-fuse-ld=lld -Zthreads=8
+          RUSTFLAGS: -D warnings -C link-arg=-fuse-ld=lld -Zthreads=8
 ";
 
 const STEP_BORROWING_A_SIBLING: &str = "\
@@ -346,7 +346,7 @@ const STEP_BORROWING_A_SIBLING: &str = "\
       - name: Sibling
         env:
           CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang
-          RUSTFLAGS: -Zpolonius=next -C link-arg=-fuse-ld=lld
+          RUSTFLAGS: -D warnings -C link-arg=-fuse-ld=lld
 ";
 
 const STEP_TWICE: &str = "\
@@ -354,7 +354,7 @@ const STEP_TWICE: &str = "\
       - name: Cover
         env:
           CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang
-          RUSTFLAGS: -Zpolonius=next -C link-arg=-fuse-ld=lld
+          RUSTFLAGS: -D warnings -C link-arg=-fuse-ld=lld
       - name: Cover
         run: true
 ";
@@ -364,13 +364,13 @@ const STEP_COMMENTED_ONLY: &str = "\
       - name: Cover
         env:
           # CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang
-          RUSTFLAGS: -Zpolonius=next -C link-arg=-fuse-ld=lld
+          RUSTFLAGS: -D warnings -C link-arg=-fuse-ld=lld
 ";
 
 const RECIPE_OK: &str = "echo \"coverage linker flags: -fuse-ld=lld\"
 CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=clang \\
 \tCARGO_PROFILE_DEV_CODEGEN_BACKEND=llvm \\
-\tRUSTFLAGS=\"-D warnings -Zpolonius=next -C link-arg=-fuse-ld=lld\" \\
+\tRUSTFLAGS=\"-D warnings -C link-arg=-fuse-ld=lld\" \\
 \tCFLAGS=\"-fuse-ld=lld\" \\
 \tLDFLAGS=\"-fuse-ld=lld\" \\
 \tcargo llvm-cov --lcov --output-path lcov.info

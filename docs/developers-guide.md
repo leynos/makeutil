@@ -224,9 +224,9 @@ quickly. Coverage generation uses `lld` because LLVM coverage tooling expects
 LLVM-compatible linker behaviour.
 
 The project compiles with the Polonius borrow-checking analysis on the pinned
-nightly toolchain. `.cargo/config.toml` supplies `-Zpolonius=next` to Cargo and
-rust-analyzer; Makefile and coverage commands that override `RUSTFLAGS` include
-the flag explicitly. Use the pinned toolchain through plain `cargo` commands,
+nightly toolchain. the analysis is the default on that nightly, so no flag
+selects it. Makefile and coverage commands that override `RUSTFLAGS` still
+restate `-D warnings`. Use the pinned toolchain through plain `cargo` commands,
 not an unpinned `cargo +nightly`, because the pinned toolchain also carries the
 optional Cranelift component. See [Polonius migration](polonius.md) before
 introducing borrow-checker workarounds.
@@ -272,10 +272,10 @@ coverage step link with `lld` through `clang`, because LLVM coverage tools
 expect LLVM-compatible linker behaviour, and the recipe selects the LLVM
 backend; the doctest step restates the flags `make test` gives its doctest
 line; and the release build step replaces the repository's `rustflags`, whose
-Linux entry links with mold, with `-Zpolonius=next` alone so the static musl
-binary links with the runner's default. Each step is judged by its own `env:`
-block, so a sibling step's environment, a comment or an inline comment neither
-supplies nor hides a value.
+Linux entry links with mold, with no flags so the static musl binary links with
+the runner's default. Each step is judged by its own `env:` block, so a sibling
+step's environment, a comment or an inline comment neither supplies nor hides a
+value.
 
 CI also installs `clang` and `lld` through `setup-rust`'s `install-clang-lld`
 input, which installs both on Linux and fails the job unless `clang` and
@@ -329,13 +329,12 @@ of its own architecture:
 - `x86_64-unknown-linux-musl`, on `ubuntu-latest`;
 - `aarch64-unknown-linux-musl`, on `ubuntu-24.04-arm`.
 
-It builds with the nightly channel pinned in `rust-toolchain.toml` and
-`RUSTFLAGS=-Zpolonius=next`, because the crate does not compile on stable. It
-smoke-tests each binary by parsing a fixture and checking the report's schema
-version, status, exported variables and rules. The release job then attaches
-each binary and its `.sha256` file to a GitHub release with generated notes, and
-`verify-binstall` installs the published release through cargo-binstall on
-both glibc triples.
+It builds with the nightly channel pinned in `rust-toolchain.toml` and no extra
+`RUSTFLAGS`, because the crate does not compile on stable. It smoke-tests each
+binary by parsing a fixture and checking the report's schema version, status,
+exported variables and rules. The release job then attaches each binary and its
+`.sha256` file to a GitHub release with generated notes, and `verify-binstall`
+installs the published release through cargo-binstall on both glibc triples.
 
 A pull request that edits `release.yml` runs the build and smoke-test jobs
 without publishing. It also exercises the tag check against the crate's own tag
