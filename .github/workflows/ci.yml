@@ -73,7 +73,7 @@ jobs:
       - name: Log coverage linker configuration
         run: |
           echo "Coverage linker: clang"
-          echo "Coverage RUSTFLAGS: -Zpolonius=next -C link-arg=-fuse-ld=lld"
+          echo "Coverage RUSTFLAGS: -D warnings -C link-arg=-fuse-ld=lld"
           echo "Coverage CFLAGS: -fuse-ld=lld"
           echo "Coverage LDFLAGS: -fuse-ld=lld"
       - name: Workflow contract tests
@@ -85,7 +85,7 @@ jobs:
         uses: leynos/shared-actions/.github/actions/generate-coverage@cabf105ae230e3759cf77b1c2d1d73ea0b67e9a9
         env:
           CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang
-          RUSTFLAGS: -Zpolonius=next -C link-arg=-fuse-ld=lld
+          RUSTFLAGS: -D warnings -C link-arg=-fuse-ld=lld
           CFLAGS: -fuse-ld=lld
           LDFLAGS: -fuse-ld=lld
         with:
@@ -109,5 +109,5 @@ jobs:
         env:
           # An assigned RUSTFLAGS replaces .cargo/config.toml's rustflags, so
           # the step restates the build standard's flags beside the deny.
-          RUSTFLAGS: -Zpolonius=next -D warnings -Zthreads=8 -Clink-arg=-fuse-ld=mold
+          RUSTFLAGS: -D warnings -Zthreads=8 -Clink-arg=-fuse-ld=mold
         run: cargo test --doc --workspace --all-features

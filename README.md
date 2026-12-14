@@ -22,10 +22,10 @@ ______________________________________________________________________
 
 ## Development
 
-This crate requires the Polonius borrow-checking analysis (`-Zpolonius=next`)
-on the pinned nightly toolchain. The flag is configured in
-`.cargo/config.toml`; see [Polonius migration](docs/polonius.md) for the
-project's borrow-checking conventions and audit inventory.
+This crate requires the Polonius borrow-checking analysis, which is the default
+on the pinned nightly toolchain (nightly-2026-08-06 and later); see
+[Polonius migration](docs/polonius.md) for the project's borrow-checking
+conventions and audit inventory.
 
 ______________________________________________________________________
 

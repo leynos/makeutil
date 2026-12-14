@@ -6,7 +6,6 @@ publish = false
 description = "Tools for managing Makefiles"
 license = "ISC"
 repository = "https://github.com/leynos/makeutil"
-homepage = "https://github.com/leynos/makeutil"
 readme = "README.md"
 keywords = ["make", "gnumake", "makefile", "cst", "roundtrip"]
 categories = ["development-tools"]

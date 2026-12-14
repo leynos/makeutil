@@ -56,8 +56,9 @@ jobs:
         with:
           persist-credentials: false
       - name: Install the pinned toolchain
-        # The crate compiles only under Polonius, so the release uses the same
-        # dated nightly as development rather than stable. The minimal profile
+        # The crate compiles only under Polonius, which is the default borrow
+        # checker on the pinned nightly, so the release uses the same dated
+        # nightly as development rather than stable. The minimal profile
         # skips the development components rust-toolchain.toml lists, which a
         # release build does not need.
         run: |
@@ -92,9 +93,9 @@ jobs:
       - name: Build release binary
         env:
           # Replace the repository rustflags, whose x86_64 entry links with
-          # mold, with Polonius alone; a static musl binary needs no linker
-          # beyond the runner's default.
-          RUSTFLAGS: -Zpolonius=next
+          # mold, with none; a static musl binary needs no linker beyond the
+          # runner's default.
+          RUSTFLAGS: ""
         run: cargo build --release --locked --target "${{ matrix.target }}"
       - name: Prepare artefact
         run: |
