@@ -226,12 +226,15 @@ LLVM-compatible linker behaviour.
 The project compiles with the Polonius borrow-checking analysis on the pinned
 nightly toolchain. The analysis is the default on that nightly, so no flag
 selects it. Commands that override `RUSTFLAGS` state every flag they need:
-development recipes restate `-D warnings` and the build-standard flags,
-coverage states `-D warnings` and the `lld` link flag, and the release build
-clears the flags. Use the pinned toolchain through plain `cargo` commands, not
-an unpinned `cargo +nightly`, because the pinned toolchain also carries the
-optional Cranelift component. See [Polonius migration](polonius.md) before
-introducing borrow-checker workarounds.
+`make test`, `make typecheck` and Whitaker add `-D warnings` and the
+build-standard flags; `make build` and `make lint` add only the build-standard
+flags (`make lint` denies warnings through Clippy's arguments and
+`RUSTDOCFLAGS`); coverage states `-D warnings` and the `lld` link flag; and
+`make release` adds nothing to the caller's flags, while the release workflow
+sets them to an empty value. Use the pinned toolchain through plain `cargo`
+commands, not an unpinned `cargo +nightly`, because the pinned toolchain also
+carries the optional Cranelift component. See [Polonius migration](polonius.md)
+before introducing borrow-checker workarounds.
 
 Install `clang`, `lld`, `mold`, `python3`, `cargo-audit`, and `mbake` before
 running the full generated workflow locally on Linux. Install `mbake` with:

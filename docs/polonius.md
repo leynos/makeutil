@@ -6,12 +6,16 @@ that is the default on the repository's pinned nightly compiler
 `rust-toolchain.toml`.
 
 Commands that set `RUSTFLAGS` replace Cargo's configured flags, so each states
-the flags it needs: development recipes repeat `-D warnings` and the
-build-standard flags, coverage states `-D warnings` and the `lld` link flag,
-and the release build clears the flags so the static musl binary links with the
-runner's default linker. Use plain `cargo` commands from this repository so the
-pinned toolchain is selected; an unpinned `cargo +nightly` may not include the
-Cranelift component the pinned toolchain carries.
+the flags it needs. `make test`, `make typecheck` and Whitaker add
+`-D warnings` and the build-standard flags; `make build` and `make lint` add
+only the build-standard flags, and `make lint` denies warnings through Clippy's
+own arguments and `RUSTDOCFLAGS`. Coverage states `-D warnings` and the `lld`
+link flag. `make release` keeps the caller's `RUSTFLAGS` and adds nothing,
+while the release workflow sets `RUSTFLAGS` to an empty value so the static
+musl binary links with the runner's default linker. Use plain `cargo` commands
+from this repository so the pinned toolchain is selected; an unpinned
+`cargo +nightly` may not include the Cranelift component the pinned toolchain
+carries.
 
 ## Design rules
 
